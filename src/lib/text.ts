@@ -16,3 +16,6 @@ export const slugify = (s: string) =>
   fold(s)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
+
+// Büyük başlıklarda uzun adlar küçülür; kısa adlar tam boy kalır (CSS'te --tl çarpanı).
+export const titleScale = (s: string) => (s.length > 40 ? 0.58 : s.length > 26 ? 0.7 : s.length > 16 ? 0.84 : 1)

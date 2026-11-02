@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
 
-import { Icon } from './Icon'
+import { HeaderSearch } from './HeaderSearch'
 import { Menu } from './Menu'
 import { Reel } from './Reel'
 
@@ -16,12 +16,9 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary }) {
         <Link className="logo" href={`/${locale}`} aria-label={t.home}>
           <Reel />
           <span className="wm">PROJECTIONIST</span>
-          <span className="hd-title" id="hd-title" aria-hidden="true" />
         </Link>
-        <Link className="srch glass" href={`/${locale}/search`} aria-label={t.search}>
-          <Icon name="search" />
-          <span>{t.search}</span>
-        </Link>
+        <span className="hd-title" id="hd-title" aria-hidden="true" />
+        <HeaderSearch locale={locale} label={t.search} />
         <Menu locale={locale} t={t} />
       </div>
     </header>

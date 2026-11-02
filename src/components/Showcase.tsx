@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 
 import type { Poster as PosterData } from '@/lib/catalog/types'
+import { titleScale } from '@/lib/text'
 
 import { Icon } from './Icon'
 import { Poster } from './Poster'
@@ -25,6 +26,8 @@ type Labels = { featured: string; kicker: string; log: string; watchlist: string
 
 // Ana sayfadaki dönen vitrin (S1). Kart, öne çıkan yapımın renginde parlar; sayfanın ışığı lacivert kalır.
 // Sekiz saniyede bir döner; üzerine gelince, odaktayken ya da hareket azaltılmışsa durur.
+// Afişler ve metinler üst üste durur, yalnızca görünen değişir. Düğmeler ve noktalar tek takımdır ve
+// kartın altında sabit durur; metnin uzunluğu ne olursa olsun yerleri değişmez.
 export function Showcase({ slides, labels }: { slides: Slide[]; labels: Labels }) {
   const [i, setI] = useState(0)
   const hold = useRef(false)
@@ -47,7 +50,14 @@ export function Showcase({ slides, labels }: { slides: Slide[]; labels: Labels }
       onFocus={() => (hold.current = true)}
       onBlur={() => (hold.current = false)}
     >
-      <div className="slides">
+      <div className="show-art">
+        {slides.map((s, k) => (
+          <Link key={s.id} href={s.href} className={k === i ? 'on' : undefined} tabIndex={-1} aria-hidden="true">
+            <Poster poster={s.poster} sizes="250px" preload={k === 0} />
+          </Link>
+        ))}
+      </div>
+      <div className="show-text">
         {slides.map((s, k) => (
           <div
             key={s.id}
@@ -58,44 +68,41 @@ export function Showcase({ slides, labels }: { slides: Slide[]; labels: Labels }
             inert={k !== i}
             style={{ '--acc': s.accent } as CSSProperties}
           >
-            <Link href={s.href} tabIndex={-1} aria-hidden="true">
-              <Poster poster={s.poster} sizes="250px" preload={k === 0} />
-            </Link>
-            <div className="slide-t">
-              <span className="k">
-                {labels.kicker} · {k + 1} / {slides.length}
+            <span className="k">
+              {labels.kicker} · {k + 1} / {slides.length}
+            </span>
+            <h2 style={{ '--tl': titleScale(s.title) } as CSSProperties}>
+              <Link href={s.href}>{s.title}</Link>
+            </h2>
+            <span className="meta">{s.meta}</span>
+            {s.overview && <p>{s.overview}</p>}
+            {s.teaser && (
+              <span className="teaser">
+                <b>{s.teaser.n}</b>
+                {s.teaser.text}
               </span>
-              <h2>
-                <Link href={s.href}>{s.title}</Link>
-              </h2>
-              <span className="meta">{s.meta}</span>
-              {s.overview && <p>{s.overview}</p>}
-              {s.teaser && (
-                <span className="teaser">
-                  <b>{s.teaser.n}</b>
-                  {s.teaser.text}
-                </span>
-              )}
-              <div className="acts">
-                <button className="btn" type="button" onClick={() => toast(labels.soon)}>
-                  <Icon name="plus" />
-                  {labels.log}
-                </button>
-                <button className="btn ghost" type="button" onClick={() => toast(labels.soon)}>
-                  <Icon name="clock" />
-                  {labels.watchlist}
-                </button>
-              </div>
-              {slides.length > 1 && (
-                <div className="dots">
-                  {slides.map((x, j) => (
-                    <button key={x.id} type="button" aria-label={`${labels.featured} ${j + 1}`} aria-current={j === i} onClick={() => setI(j)} />
-                  ))}
-                </div>
-              )}
-            </div>
+            )}
           </div>
         ))}
+      </div>
+      <div className="show-bar">
+        <div className="acts">
+          <button className="btn" type="button" onClick={() => toast(labels.soon)}>
+            <Icon name="plus" />
+            {labels.log}
+          </button>
+          <button className="btn ghost" type="button" onClick={() => toast(labels.soon)}>
+            <Icon name="clock" />
+            {labels.watchlist}
+          </button>
+        </div>
+        {slides.length > 1 && (
+          <div className="dots">
+            {slides.map((x, j) => (
+              <button key={x.id} type="button" aria-label={`${labels.featured} ${j + 1}`} aria-current={j === i} onClick={() => setI(j)} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

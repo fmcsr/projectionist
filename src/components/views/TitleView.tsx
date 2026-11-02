@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { Fragment } from 'react'
+import { type CSSProperties, Fragment } from 'react'
 
 import { Row } from '@/components/Card'
 import { Edge } from '@/components/Edge'
@@ -17,6 +17,7 @@ import { fill, getDictionary } from '@/i18n/dictionaries'
 import { catalog, getTitle } from '@/lib/catalog'
 import { personHref, titleHref } from '@/lib/catalog/links'
 import type { Kind } from '@/lib/catalog/types'
+import { titleScale } from '@/lib/text'
 
 export async function titleMetadata(kind: Kind, key: string, locale: Locale): Promise<Metadata> {
   const f = await getTitle(kind, key, locale)
@@ -62,7 +63,9 @@ export async function TitleView({ kind, keyParam, locale }: { kind: Kind; keyPar
               <Poster poster={f.poster} sizes="240px" preload />
             </div>
             <div className="fmain">
-              <h1 data-title={f.title}>{f.title}</h1>
+              <h1 data-title={f.title} style={{ '--tl': titleScale(f.title) } as CSSProperties}>
+                {f.title}
+              </h1>
               {f.originalTitle !== f.title && <span className="orig">{f.originalTitle}</span>}
               <span className="meta">
                 {f.years}
