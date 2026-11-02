@@ -1,0 +1,40 @@
+// Sitenin İngilizce ekran görüntülerini docs/screenshots klasörüne alır (README'deki görüntüler).
+// Bilgisayarda kurulu Chrome'u görünmez modda kullanır; ayrıca tarayıcı indirmez.
+// Önce üretim derlemesini başlatın, geliştirme sunucusunun rozetleri görüntüye girmesin:
+//   npm run build && npx next start -p 3100
+//   npm run screenshots            (ya da: node scripts/screenshots.mjs http://localhost:3100)
+import { mkdir } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+
+import { chromium } from '@playwright/test'
+
+const base = process.argv[2] ?? 'http://localhost:3100'
+const out = fileURLToPath(new URL('../docs/screenshots/', import.meta.url))
+const desktop = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }
+const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+
+const shots = [
+  { name: 'home', path: '/en', ...desktop },
+  { name: 'film', path: '/en/film/dune2', ...desktop },
+  { name: 'director', path: '/en/person/peter-jackson', ...desktop },
+  { name: 'phone-home', path: '/en', ...phone },
+  { name: 'phone-film', path: '/en/film/lotr3', ...phone },
+]
+
+await mkdir(out, { recursive: true })
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  for (const { name, path, ...device } of shots) {
+    // Hareket azaltılmış: vitrin dönmez, ışık nefes almaz; her çekim aynı çıkar.
+    const context = await browser.newContext({ ...device, reducedMotion: 'reduce', colorScheme: 'dark', locale: 'en-GB' })
+    const page = await context.newPage()
+    await page.goto(base + path, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: `${out}${name}.png` })
+    await context.close()
+    console.log(`docs/screenshots/${name}.png`)
+  }
+} finally {
+  await browser.close()
+}
