@@ -1,7 +1,7 @@
 {
   "name": "projectionist",
   "version": "0.1.0",
-  "description": "Projectionist: filmler, diziler ve sahnelerine bağlı doğrulanmış hap bilgiler.",
+  "description": "Projectionist: films and series, with verified, sourced facts tied to their scenes.",
   "type": "module",
   "scripts": {
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",

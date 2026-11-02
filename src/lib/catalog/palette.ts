@@ -6,8 +6,8 @@ import { hsl, toHex } from './theme'
 
 const hueDistance = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b))
 
-// Afişten renk paleti: küçültülmüş görüntüdeki renkler kovalara ayrılır; sık ve canlı renkler öne çıkar.
-// Tonca birbirine en az 25° uzak, en fazla dört renk döner; afiş yoksa ya da okunamazsa null.
+// Color palette from a poster: the colors of a downscaled image are bucketed, and frequent, vivid colors rank first.
+// Returns up to four colors at least 25° apart in hue; null when there is no poster or it cannot be read.
 export async function posterColors(url: string): Promise<string[] | null> {
   try {
     const res = await fetch(url, { next: { revalidate: 60 * 60 * 24 * 7 } })
@@ -44,7 +44,7 @@ export async function posterColors(url: string): Promise<string[] | null> {
     }
     return picked.length ? picked : null
   } catch (error) {
-    console.error('Afiş rengi okunamadı:', error)
+    console.error('Could not read poster colors:', error)
     return null
   }
 }

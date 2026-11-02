@@ -2,9 +2,9 @@
 
 A Letterboxd rival for films and series: log, rate, review, list and follow. What sets it apart: verified, sourced bite-size facts, each tied to a scene. In Turkish and English.
 
-- First release scope (in Turkish): [`docs/ilk-surum-kapsami.md`](docs/ilk-surum-kapsami.md)
+- First release scope: [`docs/first-release-scope.md`](docs/first-release-scope.md)
 - Design board (every visual decision): https://claude.ai/artifact/9or6LebMJJTUbxWiuA7bzD
-- Design prototype: https://claude.ai/artifact/GLmyeqSQ2PhfPoqkBnLBrg (local copy: `docs/prototip.html`)
+- Design prototype: https://claude.ai/artifact/GLmyeqSQ2PhfPoqkBnLBrg (local copy: `docs/prototype.html`)
 
 ## Screenshots
 
@@ -74,7 +74,7 @@ Environment variables live in `.env`; see `.env.example`.
 | `src/components/views` | Home and title page (films and series share the same views) |
 | `src/i18n` | Languages and interface text |
 | `src/lib/catalog` | Catalog: TMDB source, sample catalog, poster color extraction, theme |
-| `scripts/extract-sample.mjs` | Extracts the sample catalog and poster drawings from `docs/prototip.html` |
+| `scripts/extract-sample.mjs` | Extracts the sample catalog and poster drawings from `docs/prototype.html` |
 | `scripts/screenshots.mjs` | Takes the English screenshots in this README into `docs/screenshots` (uses the installed Chrome) |
 | `supabase/migrations` | Database changes, applied to Supabase with `supabase db push` |
 

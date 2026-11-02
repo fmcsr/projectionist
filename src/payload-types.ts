@@ -184,7 +184,7 @@ export interface Title {
   cuts?:
     | {
         /**
-         * sinema, yonetmen, final…
+         * theatrical, directors-cut, final…
          */
         key: string;
         name: string;

@@ -1,7 +1,7 @@
 import nextVitals from 'eslint-config-next/core-web-vitals'
 import nextTs from 'eslint-config-next/typescript'
 
-// eslint-config-next 16 ayarları doğrudan "flat" biçimde veriyor; eski FlatCompat katmanına gerek yok.
+// eslint-config-next 16 ships flat configs directly, so the old FlatCompat layer is not needed.
 const eslintConfig = [
   ...nextVitals,
   ...nextTs,

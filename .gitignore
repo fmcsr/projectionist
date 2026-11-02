@@ -49,11 +49,11 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 
-# yerel geliştirme veritabanı
+# local development database
 *.db
 *.db-journal
 
-# Tasarım panosu Mobbin ekran görüntüleri içerir; depoya girmez (bağlantısı README'de).
-/docs/tasarim-panosu.html
-# Vazgeçilen eski prototip; yalnızca yerelde referans.
-/docs/eski-prototip.html
+# The design board contains Mobbin screenshots, so it stays out of the repo (linked from the README).
+/docs/design-board.html
+# The abandoned earlier prototype, kept locally for reference only.
+/docs/old-prototype.html

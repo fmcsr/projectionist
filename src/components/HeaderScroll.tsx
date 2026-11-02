@@ -3,8 +3,8 @@
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 
-// Kaydırınca başlık koyulaşır. Film sayfasında başlık bandı geçince film adı üst şeride yerleşir (Y3);
-// telefonda arkada duran afiş kararır (D3).
+// The header darkens on scroll. On film pages, once the title scrolls past, it moves into the header (Y3);
+// on phones the poster behind the content dims (D3).
 export function HeaderScroll() {
   const pathname = usePathname()
   useEffect(() => {

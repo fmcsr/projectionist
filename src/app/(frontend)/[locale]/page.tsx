@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { alternates: { canonical: `/${locale}`, languages: { tr: '/tr', en: '/en' } } }
 }
 
-// Ana sayfa: filmler.
+// Home: films.
 export default async function FilmsHome({ params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()

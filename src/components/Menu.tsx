@@ -9,7 +9,7 @@ import type { Dictionary } from '@/i18n/dictionaries'
 
 import { Icon } from './Icon'
 
-// Menü: gezinme ve dil. Henüz kurulmamış sayfalar "yakında" olarak görünür.
+// Menu: navigation and language. Pages that are not built yet show as "soon".
 export function Menu({ locale, t }: { locale: Locale; t: Dictionary }) {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
@@ -35,7 +35,7 @@ export function Menu({ locale, t }: { locale: Locale; t: Dictionary }) {
     }
   }, [open])
 
-  // Aynı sayfanın diğer dildeki adresi: /tr/... ↔ /en/...
+  // The same page in the other language: /tr/... ↔ /en/...
   const swap = (l: Locale) => pathname.replace(/^\/(tr|en)(?=\/|$)/, `/${l}`) || `/${l}`
   const soon = (icon: 'book' | 'user', label: string) => (
     <span className="off" aria-disabled="true">

@@ -1,6 +1,6 @@
 import type { Theme } from './types'
 
-// Renk yardımcıları ve tema: ışık (c1–c3), logo işaretinin ışığı, sinyal rengi ve hafif renkli yüzeyler.
+// Color helpers and theme: the light (c1–c3), the logo mark's light, the signal color and lightly tinted surfaces.
 const BASE = '#080b10'
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
@@ -39,7 +39,7 @@ export const hsl = (h: string): [number, number, number] => {
 
 export const toHex = hex
 
-// Koyu zeminde okunmayan vurgular açılır.
+// Accents too dark to read on the dark base are lightened.
 export const readableAccent = (accent: string) => (lum(accent) < 0.09 ? mix(accent, '#ffffff', 0.35) : accent)
 
 export const NEUTRAL: Theme = {
@@ -53,7 +53,7 @@ export const NEUTRAL: Theme = {
   surf2: '#172131',
 }
 
-// Filmin iki renginden tema: vurgu ve ondan tonca en uzak ikinci renk.
+// Theme from two of the film's colors: the accent and the second color furthest from it in hue.
 export function themeFrom(accent: string, others: string[]): Theme {
   const sig = readableAccent(accent)
   const [ha] = hsl(accent)

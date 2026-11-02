@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 
-// Bulunamayan sayfa. 404 sayfaları parametre almadığı için dil adresten okunur.
+// Not-found page. 404 pages get no params, so the language is read from the URL.
 export default function NotFound() {
   const params = useParams<{ locale?: string }>()
   const locale = params.locale && isLocale(params.locale) ? params.locale : defaultLocale

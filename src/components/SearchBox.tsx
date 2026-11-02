@@ -5,8 +5,8 @@ import { useRef, useState, useTransition } from 'react'
 
 import { Icon } from './Icon'
 
-// Yazarken sonuçlar kendiliğinden gelir; adres ?q= ile güncellenir, böylece arama paylaşılabilir.
-// JavaScript yoksa form aynı adrese normal GET isteğiyle gider.
+// Results arrive while typing; the URL updates with ?q= so a search can be shared.
+// Without JavaScript the form submits a normal GET to the same URL.
 export function SearchBox({ initial, label, placeholder }: { initial: string; label: string; placeholder: string }) {
   const router = useRouter()
   const pathname = usePathname()

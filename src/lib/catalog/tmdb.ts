@@ -7,7 +7,7 @@ import { posterColors } from './palette'
 import { NEUTRAL, themeFrom } from './theme'
 import type { CatalogSource, Kind, PersonRef, TitleDetail, TitleSummary } from './types'
 
-// TMDB kaynağı: bütün film ve dizi kataloğu. Afişler değiştirilmeden kullanılır; renkler afişten çıkarılır.
+// TMDB source: the full film and series catalog. Posters are used unmodified; colors are extracted from them.
 const BASE = 'https://api.themoviedb.org/3'
 const IMG = 'https://image.tmdb.org/t/p'
 const HOUR = 60 * 60
@@ -71,7 +71,7 @@ const nameOf = (x: Item) => x.title ?? x.name ?? ''
 const originalOf = (x: Item) => x.original_title ?? x.original_name ?? nameOf(x)
 const yearOf = (x: Item) => (x.release_date ?? x.first_air_date ?? '').slice(0, 4)
 
-// Adres: "78-blade-runner". Latin harfli değilse yalnızca numara.
+// URL key: "78-blade-runner"; just the number when the title has no Latin letters.
 const keyOf = (x: Item) => {
   const slug = slugify(originalOf(x)) || slugify(nameOf(x))
   return slug ? `${x.id}-${slug}` : String(x.id)
@@ -81,7 +81,7 @@ const idOf = (key: string) => {
   return m ? m[1] : null
 }
 
-// TMDB çeviri vermediyse ad özgün dilindedir; Türkçe büyük harf kuralı yalnızca Türkçe adlara uygulanır.
+// Without a TMDB translation the title is in its original language; Turkish uppercasing applies only to Turkish titles.
 const labelOf = (x: Item, locale: Locale) => {
   const title = nameOf(x)
   const untranslated = title === originalOf(x) && x.original_language !== 'tr'
@@ -148,7 +148,7 @@ const list = async (path: string, params: Record<string, string>, locale: Locale
     .slice(0, n)
     .map((x) => summary(x, locale, kind))
 
-// Ana sayfadaki tür seçkisi: TMDB tür numaraları.
+// Genre spotlight on the home page: TMDB genre ids.
 const SPOT: Record<Kind, number[]> = { movie: [27, 878, 18, 80, 35], tv: [18, 80, 9648, 35, 10765] }
 
 export const tmdbSource: CatalogSource = {

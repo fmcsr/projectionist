@@ -7,8 +7,8 @@ import type { TitleSummary } from '@/lib/catalog/types'
 
 import { Poster } from './Poster'
 
-// Afiş kartı: afiş ve altında mono etiket (A3). Üzerine gelince etiket filmin renginde yanar.
-// Ekran okuyucu büyük harfli etiketi harf harf okumasın diye ad, yazıldığı gibi aria-label'da.
+// Poster card: the poster with a mono label under it (A3). On hover the label lights up in the film's color.
+// The title as written goes in aria-label, so screen readers do not spell out the uppercase label.
 export function Card({ t, locale, extra }: { t: TitleSummary; locale: Locale; extra?: ReactNode }) {
   return (
     <Link

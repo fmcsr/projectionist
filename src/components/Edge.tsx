@@ -1,4 +1,4 @@
-// Film şeridinin kenarındaki gibi soluk kodlar; bölüm başlarında (M4).
+// Faint codes like those on the edge of a film strip, at section heads (M4).
 export function Edge({ n = 31 }: { n?: number }) {
   const pad = (v: number) => String(v).padStart(2, '0')
   return (

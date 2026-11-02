@@ -30,8 +30,8 @@ export async function titleMetadata(kind: Kind, key: string, locale: Locale): Pr
   }
 }
 
-// Film ve dizi sayfası (F1): arka plan görseli, afiş, bilgiler; sonra hap bilgiler, oyuncular, ekip, benzer yapımlar.
-// Telefonda afiş arkada durur, içerik üstüne kayar (D3). Işık filmin renklerine akar (G3).
+// Film and series page (F1): backdrop, poster and details, then facts, cast, crew and similar titles.
+// On phones the poster stays behind while the content slides over it (D3). The light flows into the film's colors (G3).
 export async function TitleView({ kind, keyParam, locale }: { kind: Kind; keyParam: string; locale: Locale }) {
   const t = getDictionary(locale)
   const f = await getTitle(kind, keyParam, locale)

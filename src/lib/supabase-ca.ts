@@ -1,6 +1,6 @@
-// Supabase veritabanı bağlantısının kök sertifikaları ("Supabase Root 2021 CA"; 2031 ve 2035 sürümleri).
-// Supabase kendi sertifika otoritesini kullanır; Node bunu tanımadığı için bağlantı bu sertifikalarla doğrulanır.
-// Kaynak: Supabase CLI 2.122 içindeki üretim kök sertifikaları. Gizli değildir.
+// Root certificates for the Supabase database connection ("Supabase Root 2021 CA"; the 2031 and 2035 versions).
+// Supabase uses its own certificate authority, which Node does not trust, so the connection is verified against these.
+// Source: the production root certificates bundled with Supabase CLI 2.122. Not secret.
 export const SUPABASE_CA = `-----BEGIN CERTIFICATE-----
 MIIDxDCCAqygAwIBAgIUbLxMod62P2ktCiAkxnKJwtE9VPYwDQYJKoZIhvcNAQEL
 BQAwazELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0RlbHdhcmUxEzARBgNVBAcMCk5l

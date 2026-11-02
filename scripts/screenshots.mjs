@@ -1,8 +1,8 @@
-// Sitenin İngilizce ekran görüntülerini docs/screenshots klasörüne alır (README'deki görüntüler).
-// Bilgisayarda kurulu Chrome'u görünmez modda kullanır; ayrıca tarayıcı indirmez.
-// Önce üretim derlemesini başlatın, geliştirme sunucusunun rozetleri görüntüye girmesin:
+// Takes the English screenshots shown in the README into docs/screenshots.
+// Uses the Chrome installed on this machine in headless mode; it does not download a browser.
+// Start a production build first, so the dev server's badges stay out of the shots:
 //   npm run build && npx next start -p 3100
-//   npm run screenshots            (ya da: node scripts/screenshots.mjs http://localhost:3100)
+//   npm run screenshots            (or: node scripts/screenshots.mjs http://localhost:3100)
 import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
@@ -25,7 +25,7 @@ await mkdir(out, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
   for (const { name, path, ...device } of shots) {
-    // Hareket azaltılmış: vitrin dönmez, ışık nefes almaz; her çekim aynı çıkar.
+    // Reduced motion: the showcase does not rotate and the light does not breathe, so every shot comes out the same.
     const context = await browser.newContext({ ...device, reducedMotion: 'reduce', colorScheme: 'dark', locale: 'en-GB' })
     const page = await context.newPage()
     await page.goto(base + path, { waitUntil: 'networkidle' })

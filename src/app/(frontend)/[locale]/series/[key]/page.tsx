@@ -6,7 +6,7 @@ import { isLocale } from '@/i18n/config'
 
 type Props = { params: Promise<{ locale: string; key: string }> }
 
-// Önceden üretilen sayfa yok: her adres ilk istekte üretilir ve önbelleğe girer (TMDB verisinin yenilenme süresiyle).
+// Nothing is prerendered: each URL is rendered on first request and cached for as long as the TMDB data stays fresh.
 export const generateStaticParams = () => []
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

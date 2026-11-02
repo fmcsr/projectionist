@@ -25,7 +25,7 @@ export default buildConfig({
   },
   collections: [Users, Media, Titles, Facts],
   editor: lexicalEditor(),
-  // Yönetim paneli Türkçe ve İngilizce; içerik de iki dilde yazılır.
+  // The admin panel is in Turkish and English, and content is written in both.
   i18n: { supportedLanguages: { tr, en }, fallbackLanguage: 'tr' },
   localization: {
     locales: [
@@ -39,8 +39,8 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  // Veritabanı Supabase'teki Postgres; bağlantı Supabase'in kök sertifikasıyla doğrulanır.
-  // Payload tabloları "payload" şemasında durur: Supabase'in veri API'si yalnızca "public" şemasını açar.
+  // The database is Postgres on Supabase; the connection is verified against Supabase's root certificates.
+  // Payload's tables live in the "payload" schema, because Supabase's Data API only exposes the "public" schema.
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 
-// Tanınmayan adresler, dilin kendi 404 sayfasını gösterir.
+// Unknown URLs show the language's own 404 page.
 export default function Unknown() {
   notFound()
 }

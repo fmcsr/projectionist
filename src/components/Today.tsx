@@ -6,7 +6,7 @@ import { type Locale, intlLocale } from '@/i18n/config'
 
 const subscribe = () => () => {}
 
-// Bugünün tarihi okurun saat diliminde. Sayfa önceden üretildiği için sunucuda boş kalır, tarayıcıda dolar.
+// Today's date in the reader's time zone. The page is prerendered, so it stays empty on the server and fills in the browser.
 export function Today({ locale }: { locale: Locale }) {
   const text = useSyncExternalStore(
     subscribe,

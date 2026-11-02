@@ -2,8 +2,8 @@ import type { CollectionConfig } from 'payload'
 
 const TIMECODE = /^\d{2}:\d{2}:\d{2}$/
 
-// Hap bilgi: filmin bir anına bağlı, kaynağıyla doğrulanmış, kendi cümlelerimizle yazılmış bilgi.
-// Taslak → onay → yayın; yayımlanmamış bilgi sitede görünmez.
+// A fact: tied to a moment in the film, verified against a source, written in our own words.
+// Draft → review → publish; unpublished facts never appear on the site.
 export const Facts: CollectionConfig = {
   slug: 'facts',
   labels: { singular: { tr: 'Hap bilgi', en: 'Fact' }, plural: { tr: 'Hap bilgiler', en: 'Facts' } },
@@ -13,7 +13,7 @@ export const Facts: CollectionConfig = {
   },
   versions: { drafts: true },
   access: {
-    // Ziyaretçi yalnızca yayımlanmış bilgiyi okur; editörler hepsini.
+    // Visitors read only published facts; editors read all of them.
     read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
   },
   fields: [
@@ -60,7 +60,7 @@ export const Facts: CollectionConfig = {
         },
       },
       fields: [
-        { name: 'cut', label: { tr: 'Kurgu anahtarı', en: 'Cut key' }, type: 'text', required: true, defaultValue: 'sinema' },
+        { name: 'cut', label: { tr: 'Kurgu anahtarı', en: 'Cut key' }, type: 'text', required: true, defaultValue: 'theatrical' },
         {
           name: 'at',
           label: { tr: 'Zaman kodu', en: 'Timecode' },

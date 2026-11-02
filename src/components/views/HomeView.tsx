@@ -18,8 +18,8 @@ const metaText = (f: TitleDetail, t: Dictionary) =>
     .filter(Boolean)
     .join(' · ')
 
-// Ana sayfa (S1): dönen vitrin, popüler, vizyondakiler ya da yayındakiler, en yüksek puanlılar, tür seçkisi.
-// Filmler /, diziler /series adresinde aynı düzende.
+// Home (S1): rotating showcase, popular, in cinemas or on the air, top rated, genre spotlight.
+// Films at /, series at /series, with the same layout.
 export async function HomeView({ kind, locale }: { kind: Kind; locale: Locale }) {
   const t = getDictionary(locale)
   const source = catalog()

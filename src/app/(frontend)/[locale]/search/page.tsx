@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: getDictionary(locale).searchTitle, robots: { index: false } }
 }
 
-// Arama: yapımlar ve kişiler. Örnek katalogda Türkçe karakter yazmadan da bulur ("eskiya" → Eşkıya).
+// Search: titles and people. In the sample catalog it also matches without Turkish characters ("eskiya" → Eşkıya).
 export default async function SearchPage({ params, searchParams }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()

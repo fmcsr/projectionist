@@ -7,7 +7,7 @@ import type { HomeData } from '@/lib/catalog/types'
 
 import { Card } from './Card'
 
-// Tür seçkisi: türler arasında geçiş sayfayı yenilemeden olur; her türün yapımları önceden gelir.
+// Genre spotlight: switching genres does not reload the page; every genre's titles are loaded up front.
 export function Spotlight({ groups, locale, label }: { groups: HomeData['spotlight']; locale: Locale; label: string }) {
   const [id, setId] = useState(groups[0]?.id)
   const group = groups.find((g) => g.id === id) ?? groups[0]

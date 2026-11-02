@@ -1,11 +1,11 @@
-// Tasarım prototipindeki (docs/prototip.html) örnek kataloğu uygulamanın kullanacağı dosyalara çıkarır.
-// TMDB anahtarı yokken site bu verilerle çalışır. Kullanım: node scripts/extract-sample.mjs
+// Extracts the sample catalog from the design prototype (docs/prototype.html) into the files the app uses.
+// The site runs on this data when there is no TMDB key. Usage: node scripts/extract-sample.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
-const html = readFileSync('docs/prototip.html', 'utf8')
+const html = readFileSync('docs/prototype.html', 'utf8')
 const between = (start, end) => {
   const i = html.indexOf(start)
-  if (i < 0) throw new Error(`bulunamadı: ${start}`)
+  if (i < 0) throw new Error(`not found: ${start}`)
   const j = html.indexOf(end, i + start.length)
   return html.slice(i, j + end.length)
 }
@@ -18,11 +18,12 @@ const jawsStart = 'const JAWS_DETAILS = '
 const jawsLiteral = between(jawsStart, '\n  };').slice(jawsStart.length, -1)
 const JAWS_DETAILS = new Function(`return ${jawsLiteral}`)()
 
-// Prototipteki listeler (örnek veri).
+// Lists from the prototype (sample data).
 const POPULAR = {
   movie: ['bladerunner', 'parasite', 'jaws', 'eskiya', 'interstellar', 'shining', 'babam', 'alien', 'getout', 'kisuykusu'],
   tv: ['severance', 'dark', 'chernobyl', 'breakingbad', 'birbaskadir', 'lastofus', 'squidgame', 'ezel', 'stranger', 'office'],
 }
+// The prototype's data uses Turkish keys: "film" and "dizi" (series).
 const kind = (k) => (k === 'dizi' ? 'tv' : 'movie')
 
 const data = {
@@ -44,6 +45,6 @@ mkdirSync('src/lib/catalog/sample', { recursive: true })
 writeFileSync('src/lib/catalog/sample/data.json', JSON.stringify(data))
 writeFileSync(
   'src/lib/catalog/sample/sprite.ts',
-  `// Örnek kataloğun afiş çizimleri (prototipten). Yalnızca TMDB anahtarı yokken sayfaya eklenir.\nexport const SAMPLE_SPRITE = ${JSON.stringify(defs + symbols)}\n`,
+  `// Poster drawings of the sample catalog (from the prototype). Added to the page only when there is no TMDB key.\nexport const SAMPLE_SPRITE = ${JSON.stringify(defs + symbols)}\n`,
 )
-console.log(`${data.titles.length} yapım, ${Object.keys(data.books).length} bilgi defteri, çizimler ${Math.round((defs.length + symbols.length) / 1024)} KB`)
+console.log(`${data.titles.length} titles, ${Object.keys(data.books).length} fact books, drawings ${Math.round((defs.length + symbols.length) / 1024)} KB`)

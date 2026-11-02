@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-// Kısa bildirim. Herhangi bir yerden toast('…') ile gösterilir.
+// Short notice. Shown from anywhere with toast('…').
 export const toast = (message: string) => window.dispatchEvent(new CustomEvent('pj:toast', { detail: message }))
 
 export function Toaster() {
@@ -27,7 +27,7 @@ export function Toaster() {
   )
 }
 
-// Henüz kurulmamış bir işlevin düğmesi: basınca ne zaman geleceğini söyler.
+// Button for a feature that is not built yet: pressing it says when it arrives.
 export function SoonButton({ className, message, children }: { className: string; message: string; children: React.ReactNode }) {
   return (
     <button className={className} type="button" onClick={() => toast(message)}>

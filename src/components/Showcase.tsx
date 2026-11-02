@@ -24,10 +24,10 @@ export type Slide = {
 
 type Labels = { featured: string; kicker: string; log: string; watchlist: string; soon: string }
 
-// Ana sayfadaki dönen vitrin (S1). Kart, öne çıkan yapımın renginde parlar; sayfanın ışığı lacivert kalır.
-// Sekiz saniyede bir döner; üzerine gelince, odaktayken ya da hareket azaltılmışsa durur.
-// Afişler ve metinler üst üste durur, yalnızca görünen değişir. Düğmeler kartın altında sabittir;
-// noktalar kartın dışında, hemen altında durur ve her biri kendi yerinde kalır.
+// Rotating showcase on the home page (S1). The card glows in the featured title's colors; the page light stays navy.
+// It rotates every eight seconds and pauses on hover, on focus or when reduced motion is on.
+// Posters and texts are stacked and only the visible one changes. The buttons are fixed at the bottom of the card;
+// the dots sit outside the card, right below it, and each stays in place.
 export function Showcase({ slides, labels }: { slides: Slide[]; labels: Labels }) {
   const [i, setI] = useState(0)
   const hold = useRef(false)

@@ -4,8 +4,8 @@ export const defaultLocale: Locale = 'tr'
 
 export const isLocale = (value: string): value is Locale => (locales as readonly string[]).includes(value)
 
-// Tarih ve sayı biçimleri için.
+// For date and number formats.
 export const intlLocale = (locale: Locale) => (locale === 'tr' ? 'tr-TR' : 'en-GB')
 
-// TMDB'den veri isterken kullanılan dil kodu.
+// Language code used when requesting data from TMDB.
 export const tmdbLanguage = (locale: Locale) => (locale === 'tr' ? 'tr-TR' : 'en-US')

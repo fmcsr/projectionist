@@ -1,23 +1,23 @@
 import type { Locale } from '@/i18n/config'
 
-// Katalog verisinin kaynaktan bağımsız biçimi. Sayfalar yalnızca bunu bilir; veri TMDB'den ya da örnek katalogdan gelir.
+// Source-independent shape of catalog data. Pages only know this; the data comes from TMDB or the sample catalog.
 export type Kind = 'movie' | 'tv'
 
 export type Palette = { bg: string; surface: string; tint: string; fg: string; paper: string; accent: string; ink: string; title?: string }
 
-// Işık ve sinyal renkleri: film sayfasında filmin renklerinden, diğer sayfalarda lacivert.
+// Light and signal colors: from the film's colors on film pages, navy elsewhere.
 export type Theme = { c1: string; c2: string; c3: string; mark: string; sig: string; onsig: string; surf: string; surf2: string }
 
-// Kendi afiş çizimimiz (örnek katalog). art null ise Jaws'ın katmanlı afişidir.
+// Our own poster drawing (sample catalog). When art is null it is Jaws's layered poster.
 export type Drawing = { art: string | null; palette: Palette; title: string; titleSize: string; wide: boolean; sub: string; bill: string }
 
 export type Poster = { type: 'image'; src: string } | { type: 'drawing'; drawing: Drawing }
 
 export type TitleSummary = {
   kind: Kind
-  key: string // adresteki parça: TMDB'de "78-blade-runner", örnek katalogda "bladerunner"
+  key: string // URL segment: "78-blade-runner" on TMDB, "bladerunner" in the sample catalog
   title: string
-  label: string // afiş etiketi: metnin diline göre büyük harf
+  label: string // poster label: uppercased by the language of the text
   year: string
   poster: Poster | null
   accent: string | null
@@ -30,14 +30,14 @@ export type TitleDetail = TitleSummary & {
   overview: string
   tagline: string | null
   genres: string[]
-  makers: PersonRef[] // filmde yönetmenler, dizide yaratıcılar
+  makers: PersonRef[] // directors for films, creators for series
   runtime: number | null
   years: string
   backdrop: { type: 'image'; src: string } | { type: 'drawing'; art: string | null; palette: Palette } | null
   theme: Theme
   rating: { average: number; count: number } | null
   cast: { person: PersonRef; role: string }[]
-  crew: { role: string; text: string }[] // text yalnızca <i> içerebilir; Rich ile basılır
+  crew: { role: string; text: string }[] // text may only contain <i>; rendered with Rich
   awards: { k: string; big: string; small: string; gist: string }[]
   similar: TitleSummary[]
   factCount: number

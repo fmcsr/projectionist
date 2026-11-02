@@ -15,7 +15,7 @@ const paletteStyle = (p: Palette) =>
     '--ttl': p.title ?? p.accent,
   }) as CSSProperties
 
-// Afiş: TMDB'den değiştirilmeden gelen görsel ya da örnek katalogda kendi çizimimiz.
+// Poster: the unmodified TMDB image, or our own drawing in the sample catalog.
 export function Poster({ poster, sizes, preload }: { poster: PosterData | null; sizes?: string; preload?: boolean }) {
   if (!poster) return <div className="poster" aria-hidden="true" />
   if (poster.type === 'image')

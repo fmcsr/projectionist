@@ -13,10 +13,10 @@ const nextConfig: NextConfig = {
         pathname: '/api/media/file/**',
       },
     ],
-    // TMDB afişleri ve arka plan görselleri
+    // TMDB posters and backdrops
     remotePatterns: [{ protocol: 'https', hostname: 'image.tmdb.org', pathname: '/t/p/**' }],
   },
-  // Kök adres tarayıcının diline göre /tr ya da /en'e gider.
+  // The root URL goes to /tr or /en depending on the browser language.
   async redirects() {
     return [
       { source: '/', has: [{ type: 'header', key: 'accept-language', value: '(?:tr).*' }], destination: '/tr', permanent: false },

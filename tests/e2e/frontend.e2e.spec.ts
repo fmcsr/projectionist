@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-// Örnek katalogla da TMDB ile de geçer: belirli bir filme değil, sayfaların yapısına bakar.
+// Passes with both the sample catalog and TMDB: it checks page structure, not specific films.
 test.describe('Frontend', () => {
   test('root redirects to a language', async ({ page }) => {
     await page.goto('http://localhost:3000')

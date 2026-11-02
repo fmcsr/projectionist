@@ -14,14 +14,14 @@ import { catalog } from '@/lib/catalog'
 
 import '../globals.css'
 
-// Archivo genişlik ekseniyle (başlıklar %125 genişlikte), JetBrains Mono zaman kodları ve etiketler için.
+// Archivo with its width axis (headings at 125% width); JetBrains Mono for timecodes and labels.
 const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--f-archivo', display: 'swap' })
 const mono = JetBrains_Mono({ subsets: ['latin', 'latin-ext'], variable: '--f-mono', display: 'swap' })
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> }
 
-// Yalnızca diller önceden üretilir. Burada dynamicParams = false kullanılmamalı: Next bunu alt sayfalara da uygular
-// ve önceden üretilmemiş her film adresi 404 olur. Geçersiz dil aşağıda notFound ile karşılanır.
+// Only the languages are prerendered. Do not set dynamicParams = false here: Next applies it to child pages too,
+// and every film URL that was not prerendered would 404. An invalid language is handled below with notFound.
 export const generateStaticParams = () => locales.map((locale) => ({ locale }))
 
 export async function generateMetadata({ params }: Omit<Props, 'children'>): Promise<Metadata> {
