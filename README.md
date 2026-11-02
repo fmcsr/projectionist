@@ -10,12 +10,12 @@ Filmler ve diziler için Letterboxd'a rakip bir site: kaydet, puanla, yorumla, l
 
 Aşama 1 (Kurulum):
 
-- [x] Next.js 16 ve Payload CMS 3.91; yerelde SQLite
+- [x] Next.js 16 ve Payload CMS 3.91
 - [x] Tasarım sistemi: renkler, perde ışıması, yazı karakterleri, başlık, menü, yüzen kaydet düğmesi
 - [x] İki dil: `/tr` ve `/en`; kök adres tarayıcının diline göre yönlenir
 - [x] İçerik yönetimi: Yapımlar ve Hap bilgiler (iki dilli, taslak ve yayın)
 - [x] TMDB bağlantısı (anahtar bekleniyor)
-- [ ] Supabase: Postgres ve giriş (hesap bekleniyor)
+- [x] Supabase: Postgres (Frankfurt, "Projectionist" organizasyonu); yönetim paneli tabloları `payload` şemasında
 - [ ] Vercel'de ilk yayın (hesap bekleniyor)
 
 Aşama 2 (Katalog):
@@ -39,8 +39,12 @@ Ortam değişkenleri `.env` dosyasında durur; örneği `.env.example`.
 
 | Değişken | Ne işe yarar |
 | --- | --- |
-| `DATABASE_URL` | Yerelde `file:./projectionist.db` (SQLite). Supabase'e geçince Postgres bağlantı adresi. |
+| `DATABASE_URL` | Supabase'teki Postgres'in oturum havuzu adresi, şifre dahil. |
+| `SUPABASE_DB_PASSWORD` | Veritabanı şifresi; `supabase db push` gibi komutlar için. |
 | `PAYLOAD_SECRET` | Payload'ın şifreleme anahtarı: rastgele, uzun bir değer. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase proje adresi. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Tarayıcıda kullanılan, herkese açık anahtar. |
+| `SUPABASE_SECRET_KEY` | Yalnızca sunucuda kullanılan gizli anahtar; tarayıcıya hiç gitmez. |
 | `TMDB_READ_TOKEN` | TMDB'nin "API Read Access Token" anahtarı (themoviedb.org → Ayarlar → API). |
 
 ## Klasörler
@@ -55,6 +59,7 @@ Ortam değişkenleri `.env` dosyasında durur; örneği `.env.example`.
 | `src/i18n` | Diller ve arayüz metinleri |
 | `src/lib/catalog` | Katalog: TMDB kaynağı, örnek katalog, afişten renk çıkarma, tema |
 | `scripts/extract-sample.mjs` | Örnek kataloğu ve afiş çizimlerini `docs/prototip.html`'den çıkarır |
+| `supabase/migrations` | Veritabanı değişiklikleri; `supabase db push` ile Supabase'e uygulanır |
 
 ## Notlar
 
@@ -62,4 +67,5 @@ Ortam değişkenleri `.env` dosyasında durur; örneği `.env.example`.
 - **Büyük harf:** Türkçede i → İ kuralı İngilizce adları bozduğu için metinler CSS'te değil, kodda, metnin diline göre büyütülür.
 - **TMDB atfı:** Altbilgideki "TMDB tarafından onaylanmış değildir" cümlesi TMDB'nin kullanım koşullarının gereği; kaldırılmamalı.
 - **Adresler:** TMDB yapımları `/tr/film/78-blade-runner` biçiminde; numara yeterli, yanlış ya da eksik ad doğru adrese yönlenir.
+- **Veritabanı sertifikası:** Supabase kendi sertifika otoritesini kullanır. Bağlantı, doğrulama kapatılmadan, `src/lib/supabase-ca.ts`'teki Supabase kök sertifikalarıyla doğrulanır.
 - **dynamicParams:** `[locale]/layout.tsx`'te `dynamicParams = false` kullanılmamalı; Next bunu alt sayfalara da uygular ve film adresleri 404 olur.

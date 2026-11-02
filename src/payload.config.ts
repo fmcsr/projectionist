@@ -1,4 +1,4 @@
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { en } from '@payloadcms/translations/languages/en'
 import { tr } from '@payloadcms/translations/languages/tr'
@@ -11,11 +11,11 @@ import { Facts } from './collections/Facts'
 import { Media } from './collections/Media'
 import { Titles } from './collections/Titles'
 import { Users } from './collections/Users'
+import { SUPABASE_CA } from './lib/supabase-ca'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-// Geliştirmede yerel SQLite; Supabase hesabı açılınca Postgres'e geçilecek.
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -39,10 +39,14 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: sqliteAdapter({
-    client: {
-      url: process.env.DATABASE_URL || '',
+  // Veritabanı Supabase'teki Postgres; bağlantı Supabase'in kök sertifikasıyla doğrulanır.
+  // Payload tabloları "payload" şemasında durur: Supabase'in veri API'si yalnızca "public" şemasını açar.
+  db: postgresAdapter({
+    pool: {
+      connectionString: process.env.DATABASE_URL || '',
+      ssl: { ca: SUPABASE_CA },
     },
+    schemaName: 'payload',
   }),
   sharp,
   plugins: [],
