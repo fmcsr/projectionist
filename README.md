@@ -1,88 +1,88 @@
 # Projectionist
 
-Filmler ve diziler için Letterboxd'a rakip bir site: kaydet, puanla, yorumla, listele, takip et. Fark: sahnesine ve kaynağına bağlı, doğrulanmış hap bilgiler. Türkçe ve İngilizce.
+A Letterboxd rival for films and series: log, rate, review, list and follow. What sets it apart: verified, sourced bite-size facts, each tied to a scene. In Turkish and English.
 
-- İlk sürümün kapsamı: [`docs/ilk-surum-kapsami.md`](docs/ilk-surum-kapsami.md)
-- Tasarım panosu (bütün görsel kararlar): https://claude.ai/artifact/9or6LebMJJTUbxWiuA7bzD
-- Tasarım prototipi: https://claude.ai/artifact/GLmyeqSQ2PhfPoqkBnLBrg (yerel kopyası `docs/prototip.html`)
+- First release scope (in Turkish): [`docs/ilk-surum-kapsami.md`](docs/ilk-surum-kapsami.md)
+- Design board (every visual decision): https://claude.ai/artifact/9or6LebMJJTUbxWiuA7bzD
+- Design prototype: https://claude.ai/artifact/GLmyeqSQ2PhfPoqkBnLBrg (local copy: `docs/prototip.html`)
 
-## Ekran görüntüleri
+## Screenshots
 
-İngilizce arayüz, örnek katalog; kapaklar kendi çizimlerimiz. Yeniden almak için: `npm run build`, `npx next start -p 3100`, sonra `npm run screenshots`.
+English interface, sample catalog; the posters are our own drawings. To take them again: `npm run build`, `npx next start -p 3100`, then `npm run screenshots`.
 
-![Ana sayfa: dönen vitrin, altında seçilebilen noktalar ve bu haftanın popülerleri](docs/screenshots/home.png)
+![Home: the rotating showcase with its selectable dots below, and this week's popular titles](docs/screenshots/home.png)
 
-![Film sayfası: Dune: Part Two. Sayfanın ışığı ve düğmeler filmin renklerine geçer](docs/screenshots/film.png)
+![Film page: Dune: Part Two. The page light and the buttons take on the film's colors](docs/screenshots/film.png)
 
-![Yönetmen sayfası: Peter Jackson'ın Orta Dünya filmleri](docs/screenshots/director.png)
+![Director page: Peter Jackson's Middle-earth films](docs/screenshots/director.png)
 
 <p>
-  <img src="docs/screenshots/phone-home.png" width="300" alt="Telefonda ana sayfa">
-  <img src="docs/screenshots/phone-film.png" width="300" alt="Telefonda film sayfası: afiş arkada durur, bilgiler üstüne kayar">
+  <img src="docs/screenshots/phone-home.png" width="300" alt="Home on a phone">
+  <img src="docs/screenshots/phone-film.png" width="300" alt="Film page on a phone: the poster stays put while the details slide over it">
 </p>
 
-## Durum
+## Status
 
-Aşama 1 (Kurulum):
+Phase 1 (Setup):
 
-- [x] Next.js 16 ve Payload CMS 3.91
-- [x] Tasarım sistemi: renkler, perde ışıması, yazı karakterleri, başlık, menü, yüzen kaydet düğmesi
-- [x] İki dil: `/tr` ve `/en`; kök adres tarayıcının diline göre yönlenir
-- [x] İçerik yönetimi: Yapımlar ve Hap bilgiler (iki dilli, taslak ve yayın)
-- [x] TMDB bağlantısı (anahtar bekleniyor)
-- [x] Supabase: Postgres (Frankfurt, "Projectionist" organizasyonu); yönetim paneli tabloları `payload` şemasında
-- [ ] Vercel'de ilk yayın (hesap bekleniyor)
+- [x] Next.js 16 and Payload CMS 3.91
+- [x] Design system: colors, the screen glow, typefaces, header, menu, floating log button
+- [x] Two languages: `/tr` and `/en`; the root URL redirects by browser language
+- [x] Content management: Titles and Facts (bilingual, with drafts and publishing)
+- [x] TMDB connection (waiting for an API key)
+- [x] Supabase: Postgres (Frankfurt, "Projectionist" organization); admin panel tables live in the `payload` schema
+- [ ] First deploy on Vercel (waiting for an account)
 
-Aşama 2 (Katalog):
+Phase 2 (Catalog):
 
-- [x] İki kaynaklı katalog: `TMDB_READ_TOKEN` varsa TMDB'nin bütün kataloğu, yoksa prototipteki 69 yapımlık örnek katalog (kendi afiş çizimlerimizle)
-- [x] Ana sayfa (S1): dönen vitrin, popüler, vizyondakiler / yeni eklenenler, en yüksek puanlılar, tür seçkisi; filmler `/tr`, diziler `/tr/series`
-- [x] Film ve dizi sayfası (F1): ışık filmin renklerine geçer (TMDB'de renkler afişten çıkarılır); telefonda afiş arkada durur, içerik üstüne kayar
-- [x] Arama (Türkçe karakter yazmadan da bulur), kişi sayfası, iki dilli 404
-- [x] Örnek kataloğa Dune ikilisi, Yüzüklerin Efendisi üçlemesi ve Hobbit üçlemesi; kendi kapak çizimleriyle (`src/lib/catalog/sample/extra.ts`)
-- [ ] Gerçek TMDB verisiyle deneme (anahtar bekleniyor)
+- [x] Two-source catalog: the full TMDB catalog when `TMDB_READ_TOKEN` is set, otherwise the prototype's sample catalog of 69 titles with our own poster drawings
+- [x] Home (S1): rotating showcase, popular, in cinemas / recently added, top rated, genre spotlight; films at `/en`, series at `/en/series`
+- [x] Film and series page (F1): the light shifts to the film's colors (with TMDB, the colors come from the poster); on phones the poster stays put while the content slides over it
+- [x] Search (finds Turkish titles without Turkish characters), person page, bilingual 404
+- [x] The Dune films and the Lord of the Rings and Hobbit trilogies added to the sample catalog, each with its own poster drawing (`src/lib/catalog/sample/extra.ts`)
+- [ ] Testing with real TMDB data (waiting for an API key)
 
-## Çalıştırma
+## Running
 
 ```bash
 npm install
 npm run dev
 ```
 
-Site: http://localhost:3000 · Yönetim paneli: http://localhost:3000/admin (ilk açılışta yönetici hesabı oluşturulur).
+Site: http://localhost:3000 · Admin panel: http://localhost:3000/admin (create the admin account on first visit).
 
-Ortam değişkenleri `.env` dosyasında durur; örneği `.env.example`.
+Environment variables live in `.env`; see `.env.example`.
 
-| Değişken | Ne işe yarar |
+| Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Supabase'teki Postgres'in oturum havuzu adresi, şifre dahil. |
-| `SUPABASE_DB_PASSWORD` | Veritabanı şifresi; `supabase db push` gibi komutlar için. |
-| `PAYLOAD_SECRET` | Payload'ın şifreleme anahtarı: rastgele, uzun bir değer. |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase proje adresi. |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Tarayıcıda kullanılan, herkese açık anahtar. |
-| `SUPABASE_SECRET_KEY` | Yalnızca sunucuda kullanılan gizli anahtar; tarayıcıya hiç gitmez. |
-| `TMDB_READ_TOKEN` | TMDB'nin "API Read Access Token" anahtarı (themoviedb.org → Ayarlar → API). |
+| `DATABASE_URL` | Session pooler URL of the Supabase Postgres database, including the password. |
+| `SUPABASE_DB_PASSWORD` | Database password, for commands such as `supabase db push`. |
+| `PAYLOAD_SECRET` | Payload's encryption secret: a long random value. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public key used in the browser. |
+| `SUPABASE_SECRET_KEY` | Secret key used only on the server; it never reaches the browser. |
+| `TMDB_READ_TOKEN` | TMDB "API Read Access Token" (themoviedb.org → Settings → API). |
 
-## Klasörler
+## Folders
 
-| Yol | İçerik |
+| Path | Contents |
 | --- | --- |
-| `src/app/(frontend)/[locale]` | Site sayfaları (`tr`, `en`) |
-| `src/app/(payload)` | Yönetim paneli ve API (Payload) |
-| `src/collections` | İçerik modelleri: Yapımlar, Hap bilgiler, Kullanıcılar, Medya |
-| `src/components` | Başlık, menü, makara logosu, afiş ve kart, vitrin, arama kutusu |
-| `src/components/views` | Ana sayfa ve film sayfası (filmler ve diziler aynı görünümü paylaşır) |
-| `src/i18n` | Diller ve arayüz metinleri |
-| `src/lib/catalog` | Katalog: TMDB kaynağı, örnek katalog, afişten renk çıkarma, tema |
-| `scripts/extract-sample.mjs` | Örnek kataloğu ve afiş çizimlerini `docs/prototip.html`'den çıkarır |
-| `scripts/screenshots.mjs` | README'deki İngilizce ekran görüntülerini `docs/screenshots`'a alır (kurulu Chrome ile) |
-| `supabase/migrations` | Veritabanı değişiklikleri; `supabase db push` ile Supabase'e uygulanır |
+| `src/app/(frontend)/[locale]` | Site pages (`tr`, `en`) |
+| `src/app/(payload)` | Admin panel and API (Payload) |
+| `src/collections` | Content models: Titles, Facts, Users, Media |
+| `src/components` | Header, menu, reel logo, poster and card, showcase, search box |
+| `src/components/views` | Home and title page (films and series share the same views) |
+| `src/i18n` | Languages and interface text |
+| `src/lib/catalog` | Catalog: TMDB source, sample catalog, poster color extraction, theme |
+| `scripts/extract-sample.mjs` | Extracts the sample catalog and poster drawings from `docs/prototip.html` |
+| `scripts/screenshots.mjs` | Takes the English screenshots in this README into `docs/screenshots` (uses the installed Chrome) |
+| `supabase/migrations` | Database changes, applied to Supabase with `supabase db push` |
 
-## Notlar
+## Notes
 
-- **Node sürümü:** Payload 3.92 ve sonrası Node 22.23 ya da üstünü istiyor. Bu makinede 22.17 olduğu için Payload 3.91.0'a sabitlendi; Node güncellenince yükseltilebilir.
-- **Büyük harf:** Türkçede i → İ kuralı İngilizce adları bozduğu için metinler CSS'te değil, kodda, metnin diline göre büyütülür.
-- **TMDB atfı:** Altbilgideki "TMDB tarafından onaylanmış değildir" cümlesi TMDB'nin kullanım koşullarının gereği; kaldırılmamalı.
-- **Adresler:** TMDB yapımları `/tr/film/78-blade-runner` biçiminde; numara yeterli, yanlış ya da eksik ad doğru adrese yönlenir.
-- **Veritabanı sertifikası:** Supabase kendi sertifika otoritesini kullanır. Bağlantı, doğrulama kapatılmadan, `src/lib/supabase-ca.ts`'teki Supabase kök sertifikalarıyla doğrulanır.
-- **dynamicParams:** `[locale]/layout.tsx`'te `dynamicParams = false` kullanılmamalı; Next bunu alt sayfalara da uygular ve film adresleri 404 olur.
+- **Node version:** Payload 3.92 and later require Node 22.23 or newer. This machine runs 22.17, so Payload is pinned to 3.91.0; it can be upgraded once Node is updated.
+- **Uppercase:** Turkish uppercases i as İ, which breaks English names, so text is uppercased in code according to its own language rather than with CSS.
+- **TMDB attribution:** The footer line "This product uses the TMDB API but is not endorsed or certified by TMDB" is required by TMDB's terms of use; do not remove it.
+- **URLs:** TMDB titles use the form `/en/film/78-blade-runner`; the number is enough, and a wrong or missing name redirects to the correct URL.
+- **Database certificate:** Supabase uses its own certificate authority. The connection is verified against the Supabase root certificates in `src/lib/supabase-ca.ts`; verification is never turned off.
+- **dynamicParams:** Do not set `dynamicParams = false` in `[locale]/layout.tsx`. Next applies it to the child pages too, and every film URL would return 404.
