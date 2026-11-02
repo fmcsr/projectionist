@@ -178,11 +178,16 @@ main{ position:relative; isolation:isolate; min-height:100vh; padding-top:calc(v
 .slide p{ margin:0; max-width:56ch; font-size:16px; color:#c8d3de; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
 .teaser{ display:flex; flex-wrap:wrap; gap:6px 12px; align-items:baseline; font-size:15px; color:#c8d3de }
 .teaser b{ font:500 12px/1 var(--f-m); letter-spacing:.14em; color:var(--acc) }
-.show-bar{ display:grid; gap:18px; align-content:end; min-width:0 }
+.slide .k{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.show-bar{ display:grid; align-content:end; min-width:0 }
 .show-bar .acts{ margin-top:0 }
-.dots{ display:flex; gap:6px }
-.dots button{ width:8px; height:8px; border-radius:4px; background:rgba(255,255,255,.25); transition:width .3s var(--ease), background .3s }
-.dots button[aria-current="true"]{ width:26px; background:var(--tx) }
+/* Noktalar kartın dışında, hemen altında, ortada. Her nokta kendi kutusunda durur; seçili olan kutusunun
+   içinde uzar, böylece seçim değişince hiçbiri kaymaz. Kutular parmakla seçilecek kadar büyük. */
+.dots{ display:flex; justify-content:center; margin-top:10px }
+.dots button{ display:grid; place-items:center; width:32px; height:28px; border-radius:14px }
+.dots button::before{ content:""; width:8px; height:8px; border-radius:4px; background:rgba(255,255,255,.28); transition:width .3s var(--ease), background-color .3s }
+.dots button:hover::before{ background:rgba(255,255,255,.55) }
+.dots button[aria-current="true"]::before{ width:24px; background:var(--tx) }
 /* Telefonda afiş ve metin yan yana, düğmeler ve noktalar altta kartın tam genişliğinde */
 @media (max-width:640px){
   .show{ grid-template-columns:104px minmax(0, 1fr); column-gap:16px; row-gap:18px }
@@ -190,6 +195,10 @@ main{ position:relative; isolation:isolate; min-height:100vh; padding-top:calc(v
   .show-bar{ grid-column:1 / -1 }
   .show-bar .btn{ flex:1; padding:0 14px }
   .slide p{ display:none }
+  .slide .meta{ font-size:12px; letter-spacing:.05em }
+  .teaser{ flex-wrap:nowrap }
+  .teaser b{ flex:none }
+  .teaser span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .slide h2{ font-size:max(19px, calc(26px * var(--tl, 1))) }
 }
 .cols{ display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:48px }
@@ -274,5 +283,5 @@ main{ position:relative; isolation:isolate; min-height:100vh; padding-top:calc(v
 
 @media (prefers-reduced-motion: reduce){
   .light i, .page{ animation:none }
-  body, .fab, .toast, .show, .slide, .show-art > a, .card .poster, .hd::before, .wm, .hd-title, .srch{ transition:none }
+  body, .fab, .toast, .show, .slide, .show-art > a, .dots button::before, .card .poster, .hd::before, .wm, .hd-title, .srch{ transition:none }
 }

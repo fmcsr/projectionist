@@ -4,12 +4,14 @@ import type { Locale } from '@/i18n/config'
 import { fold, slugify, upperEn, upperTr } from '@/lib/text'
 
 import data from './sample/data.json'
+import { EXTRA_ADDED, EXTRA_TITLES } from './sample/extra'
 import { readableAccent, themeFrom } from './theme'
 import type { CatalogSource, Drawing, Kind, Palette, PersonRef, TitleDetail, TitleSummary } from './types'
 
-// Örnek katalog: tasarım prototipindeki 69 yapım ve afiş çizimleri. TMDB anahtarı yokken kullanılır.
+// Örnek katalog: tasarım prototipindeki 69 yapım ve sonradan eklenenler (sample/extra.ts), afiş çizimleriyle.
+// TMDB anahtarı yokken kullanılır.
 type L = { tr: string; en: string }
-type Raw = {
+export type SampleTitle = {
   id: string
   kind: Kind
   t: string
@@ -17,7 +19,8 @@ type Raw = {
   ys?: string
   d?: string
   d_en?: string
-  pt?: string
+  pt?: string // afişteki ad, adından farklıysa
+  ps?: string // afişte adın altındaki satır; yoksa yıl
   ts?: string
   tr?: boolean
   g: string[]
@@ -33,7 +36,7 @@ type Details = {
   awards?: { k: string; big: string; small: string; gist: string }[]
 }
 
-const TITLES = data.titles as unknown as Raw[]
+const TITLES = [...(data.titles as unknown as SampleTitle[]), ...EXTRA_TITLES]
 const BY = new Map(TITLES.map((x) => [x.id, x]))
 const GENRES = data.genres as Record<string, string>
 const BOOKS = data.books as unknown as Record<string, Book>
@@ -41,10 +44,10 @@ const DETAILS = data.details as unknown as Record<string, Record<Locale, Details
 const POPULAR = data.popular as Record<Kind, string[]>
 const SPOT: Record<Kind, string[]> = { movie: ['Korku', 'Bilim kurgu', 'Dram', 'Suç', 'Komedi'], tv: ['Dram', 'Suç', 'Gizem', 'Komedi', 'Korku'] }
 
-const get = (id: string) => BY.get(id) as Raw
-const upper = (x: Raw, s: string) => (x.tr ? upperTr(s) : upperEn(s))
+const get = (id: string) => BY.get(id) as SampleTitle
+const upper = (x: SampleTitle, s: string) => (x.tr ? upperTr(s) : upperEn(s))
 const genreName = (g: string, locale: Locale) => (locale === 'tr' ? g : (GENRES[g] ?? g))
-const rank = (x: Raw) => {
+const rank = (x: SampleTitle) => {
   const i = POPULAR[x.kind].indexOf(x.id)
   return i < 0 ? 99 : i
 }
@@ -57,12 +60,12 @@ function titleSize(s: string, ts?: string) {
   return Math.min(byLen, 86 / (longest * (ts === 'wide' ? 1.1 : 0.8))).toFixed(1) + 'cqw'
 }
 
-function drawing(x: Raw): Drawing {
+function drawing(x: SampleTitle): Drawing {
   const T = upper(x, x.pt || x.t)
-  return { art: x.art ? x.id : null, palette: x.pal, title: T, titleSize: titleSize(T, x.ts), wide: x.ts === 'wide', sub: String(x.ys || x.y), bill: upper(x, x.d || '') }
+  return { art: x.art ? x.id : null, palette: x.pal, title: T, titleSize: titleSize(T, x.ts), wide: x.ts === 'wide', sub: x.ps ?? String(x.ys || x.y), bill: upper(x, x.d || '') }
 }
 
-function summary(x: Raw): TitleSummary {
+function summary(x: SampleTitle): TitleSummary {
   return {
     kind: x.kind,
     key: x.id,
@@ -75,21 +78,21 @@ function summary(x: Raw): TitleSummary {
 }
 
 // Kişi anahtarı Türkçe addan, görünen ad dile göre: "Lana ve Lilly Wachowski" / "Lana and Lilly Wachowski".
-function makers(x: Raw, locale: Locale): PersonRef[] {
+function makers(x: SampleTitle, locale: Locale): PersonRef[] {
   if (!x.d) return []
   const keys = x.d.split(/,\s*/)
   const names = (locale === 'en' && x.d_en ? x.d_en : x.d).split(/,\s*/)
   return keys.map((k, i) => ({ key: slugify(k), name: names[i] ?? k }))
 }
 
-function similar(x: Raw) {
+function similar(x: SampleTitle) {
   return TITLES.filter((y) => y.id !== x.id && y.kind === x.kind && y.g.some((g) => x.g.includes(g)))
     .sort((a, b) => rank(a) - rank(b) || b.y - a.y)
     .slice(0, 6)
     .map(summary)
 }
 
-function detail(x: Raw, locale: Locale): TitleDetail {
+function detail(x: SampleTitle, locale: Locale): TitleDetail {
   const det = DETAILS[x.id]?.[locale]
   const book = BOOKS[x.id]
   return {
@@ -115,7 +118,7 @@ function detail(x: Raw, locale: Locale): TitleDetail {
 
 // Kişinin adı geçen yapımlar: yönetmen ya da yaratıcı olarak veya künyesi olan filmlerde oyuncu olarak.
 function credited(key: string, locale: Locale) {
-  const found: { name: string; titles: Raw[] } = { name: '', titles: [] }
+  const found: { name: string; titles: SampleTitle[] } = { name: '', titles: [] }
   for (const x of TITLES) {
     const m = makers(x, locale).find((p) => p.key === key)
     const c = DETAILS[x.id]?.[locale]?.cast.find(([name]) => slugify(String(name)) === key)
@@ -130,7 +133,7 @@ function credited(key: string, locale: Locale) {
 export const sampleSource: CatalogSource = {
   name: 'sample',
   async home(kind, locale) {
-    const added = Object.entries(data.added as Record<string, string>)
+    const added = Object.entries({ ...(data.added as Record<string, string>), ...EXTRA_ADDED })
       .filter(([id]) => BY.get(id)?.kind === kind)
       .sort((a, b) => b[1].localeCompare(a[1]))
     return {
