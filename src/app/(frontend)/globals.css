@@ -1,6 +1,6 @@
-/* Projectionist tasarım sistemi. Tasarım panosundaki kararlar: çelik mavisi zemin, üstten perde ışıması
-   (film sayfasında filmin renginde, diğer sayfalarda lacivert), Archivo Expanded / Archivo / JetBrains Mono,
-   cam yalnızca kontrollerde, afişin altında mono etiket, bölüm başlarında film kenarı yazıları. */
+/* Projectionist design system. Decisions from the design board: steel-blue base, a screen glow from the top
+   (in the film's colors on film pages, navy elsewhere), Archivo Expanded / Archivo / JetBrains Mono,
+   glass only on controls, a mono label under each poster, film-edge codes at section heads. */
 @property --c1 { syntax: "<color>"; inherits: true; initial-value: #2b3a8a; }
 @property --c2 { syntax: "<color>"; inherits: true; initial-value: #1a2658; }
 @property --c3 { syntax: "<color>"; inherits: true; initial-value: #191438; }
@@ -10,17 +10,17 @@
 @property --s2 { syntax: "<color>"; inherits: true; initial-value: #1a2658; }
 :root{
   color-scheme:dark;
-  --base:#080b10;                 /* zemin: çelik mavisi */
-  --surf:#111824; --surf2:#172131; /* kartlar; film sayfasında filmin rengine hafifçe döner */
+  --base:#080b10;                 /* base: steel blue */
+  --surf:#111824; --surf2:#172131; /* cards; tinted toward the film's color on film pages */
   --tx:#eef3f8; --tx2:#9fb0c2; --tx3:#6d7d90;
   --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
-  --c1:#2b3a8a; --c2:#1a2658; --c3:#191438;   /* ışık */
-  --mark:#9aa8ff;                 /* logodaki makaranın ışığı */
-  --sig:#f2f2f4; --onsig:#111114; /* sinyal: film sayfasında filmin vurgusu, diğer sayfalarda beyaz */
+  --c1:#2b3a8a; --c2:#1a2658; --c3:#191438;   /* light */
+  --mark:#9aa8ff;                 /* the light in the logo's reel */
+  --sig:#f2f2f4; --onsig:#111114; /* signal: the film's accent on film pages, white elsewhere */
   --f-t:var(--f-archivo), Arial, sans-serif;
   --f-m:var(--f-mono), ui-monospace, Menlo, monospace;
   --gl:max(16px, env(safe-area-inset-left, 0px)); --gr:max(16px, env(safe-area-inset-right, 0px));
-  --wl:var(--gl); --wr:var(--gr); /* sayfa kenar boşluğu; geniş ekranda 40px */
+  --wl:var(--gl); --wr:var(--gr); /* page gutter; 40px on wide screens */
   --hh:68px; --top:env(safe-area-inset-top, 0px);
   --ease:cubic-bezier(.3, .7, .2, 1);
 }
@@ -40,7 +40,7 @@ button{ margin:0; padding:0; border:0; background:none; cursor:pointer }
 .glass{ background:rgba(255,255,255,.08); box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1px rgba(255,255,255,.08);
   -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2) }
 
-/* Işık: üstten yumuşak bir perde ışıması; yavaş nefes alır, filme girerken filmin rengine akar */
+/* Light: a soft screen glow from the top; it breathes slowly and flows into the film's color on film pages */
 .light{ position:absolute; z-index:-1; inset:0 0 auto; height:min(1100px, 130vh); overflow:hidden; pointer-events:none }
 .light i{ position:absolute; border-radius:50% }
 .light .l1{ left:-14%; right:-14%; top:-52%; height:100%; background:radial-gradient(closest-side, var(--c1), transparent); animation:breath 14s ease-in-out infinite alternate }
@@ -48,11 +48,11 @@ button{ margin:0; padding:0; border:0; background:none; cursor:pointer }
 .light .l3{ left:-24%; right:-24%; top:42%; height:72%; background:radial-gradient(closest-side, var(--c3), transparent); opacity:.5 }
 @keyframes breath{ from{ opacity:.62; transform:scale(.96) } to{ opacity:1; transform:scale(1.05) } }
 
-/* Başlık: logo, arama, menü; kaydırınca koyulaşır, film sayfasında film adı yerleşir */
+/* Header: logo, search, menu; it darkens on scroll, and on film pages the film title moves in */
 .hd{ position:fixed; z-index:50; top:0; left:0; right:0; padding-top:var(--top) }
 .hd::before{ content:""; position:absolute; inset:0 0 -26px; background:linear-gradient(180deg, rgba(8,11,16,.94) 55%, rgba(8,11,16,0)); opacity:0; transition:opacity .25s ease; pointer-events:none }
 .hd.is-scrolled::before{ opacity:1 }
-/* Arama ve film adı şeritte mutlak konumda durur; film adı, daralmış aramanın soluna kadar uzanır, altına girmez */
+/* Search and the film title are absolutely positioned in the bar; the title runs up to the collapsed search, never under it */
 .hd-in{ position:relative; display:flex; align-items:center; gap:10px; height:var(--hh) }
 .logo{ display:inline-flex; align-items:center; gap:11px; min-width:0; padding:6px 4px 6px 0 }
 .logo svg{ width:26px; height:26px; flex:none; color:var(--mark) }
@@ -62,8 +62,8 @@ button{ margin:0; padding:0; border:0; background:none; cursor:pointer }
 .hd.is-compact .wm{ opacity:0 }
 .hd.is-compact .hd-title{ opacity:1 }
 .hd:has(.srch.is-open) .hd-title{ opacity:0 }
-/* Arama: geniş ekranda açık bir kutu, tıklayınca biraz genişler. Telefonda ve film adı şeritteyken
-   yalnızca simge görünür; tıklayınca kutu açılır, boş bırakılıp çıkılınca yeniden simgeye döner. */
+/* Search: an open box on wide screens that widens a little on click. On phones, and while the film title is in
+   the bar, only the icon shows; clicking opens the box, and leaving it empty turns it back into the icon. */
 .srch{ position:absolute; top:50%; right:calc(var(--wr) + 52px); transform:translateY(-50%); display:flex; align-items:center; gap:10px;
   width:min(320px, 38vw); height:42px; padding-left:12px; border-radius:999px; color:var(--tx2); transition:width .3s var(--ease), background-color .2s }
 .srch .ic{ width:18px; height:18px }
@@ -83,6 +83,21 @@ button{ margin:0; padding:0; border:0; background:none; cursor:pointer }
   .srch:not(.is-open) .srch-open{ display:block }
   .srch.is-open{ width:calc(100% - var(--wl) - var(--wr) - 52px) }
 }
+/* Suggestions while typing: the first titles and people, with a link to all results at the bottom */
+.srch-pop{ position:absolute; z-index:61; top:calc(100% + 8px); left:0; right:0; max-height:min(70vh, 520px); overflow:auto; overscroll-behavior:contain; padding:6px; border-radius:18px;
+  background:rgba(17,24,36,.97); box-shadow:0 24px 60px -20px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.08) }
+.srch-head{ margin:0; padding:9px 10px 5px; font:500 10px/1 var(--f-m); letter-spacing:.16em; color:var(--tx3) }
+.srch-item{ display:grid; grid-template-columns:30px minmax(0, 1fr); gap:12px; align-items:center; padding:6px 8px; border-radius:12px; color:var(--tx) }
+.srch-item:hover, .srch-item[aria-selected="true"]{ background:rgba(255,255,255,.08) }
+.srch-item .poster{ width:30px; border-radius:3px; box-shadow:none }
+.srch-item small{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.srch-item b{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:14px; font-weight:600; line-height:1.3 }
+.srch-item small{ margin-top:2px; font:500 11px/1.3 var(--f-m); letter-spacing:.06em; color:var(--tx2) }
+.srch-dot{ display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.08); color:var(--tx2) }
+.srch-dot .ic{ width:16px; height:16px }
+.srch-none{ margin:0; padding:12px 10px; font-size:14px; color:var(--tx2) }
+.srch-all{ display:block; margin-top:4px; padding:11px 10px 7px; border-top:1px solid var(--line); text-align:center; font-size:13px; font-weight:700; color:var(--tx) }
+.srch-all:hover{ color:var(--sig) }
 .mbtn{ margin-left:auto; width:42px; height:42px; display:grid; place-items:center; border-radius:50% }
 .menu{ position:absolute; z-index:60; top:calc(var(--hh) - 2px); right:var(--wr); width:250px; padding:8px; border-radius:20px; background:rgba(17,24,36,.88);
   box-shadow:0 24px 60px -20px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 1px rgba(255,255,255,.08); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px) }
@@ -95,7 +110,7 @@ button{ margin:0; padding:0; border:0; background:none; cursor:pointer }
 .lang a{ flex:1; justify-content:center; padding:8px 0; border-radius:999px; font-size:13px; font-weight:700; color:var(--tx2) }
 .lang a[aria-current="true"]{ color:var(--base); background:var(--tx) }
 
-/* Yüzen kaydet düğmesi ve bildirim */
+/* Floating log button and toast */
 .fab{ position:fixed; z-index:45; right:max(20px, env(safe-area-inset-right, 0px)); bottom:max(22px, calc(env(safe-area-inset-bottom, 0px) + 14px)); width:60px; height:60px;
   display:grid; place-items:center; border-radius:50%; color:var(--onsig); background:var(--sig);
   box-shadow:0 14px 34px -10px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.5); transition:transform .2s var(--ease), background-color .9s ease, color .9s ease }
@@ -106,7 +121,7 @@ button{ margin:0; padding:0; border:0; background:none; cursor:pointer }
   font-weight:600; font-size:14px; color:#0b0f16; background:#eef3f8; box-shadow:0 18px 40px -14px rgba(0,0,0,.8); opacity:0; transition:transform .35s cubic-bezier(.3, 1.3, .5, 1), opacity .25s }
 .toast.is-on{ transform:translate(-50%, 0); opacity:1 }
 
-/* Sayfa */
+/* Page */
 main{ position:relative; isolation:isolate; min-height:100vh; padding-top:calc(var(--hh) + var(--top)); padding-bottom:130px }
 .page{ animation:pageIn .3s ease both }
 @keyframes pageIn{ from{ opacity:0 } to{ opacity:1 } }
@@ -123,7 +138,7 @@ main{ position:relative; isolation:isolate; min-height:100vh; padding-top:calc(v
 .foot{ margin-top:90px; padding-top:22px; border-top:1px solid var(--line); font-size:13px; color:var(--tx3); max-width:80ch }
 .foot p{ margin:0 0 6px }
 
-/* Afiş: TMDB görseli ya da kendi çizimimiz (örnek katalog) */
+/* Poster: the TMDB image or our own drawing (sample catalog) */
 .poster{ container-type:inline-size; position:relative; aspect-ratio:2/3; border-radius:5px; overflow:hidden; isolation:isolate; background:var(--bg, var(--surf)); box-shadow:0 18px 34px -18px rgba(0,0,0,.95) }
 .poster::after{ content:""; position:absolute; inset:0; z-index:5; border-radius:inherit; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); pointer-events:none }
 .poster img{ object-fit:cover }
@@ -142,7 +157,7 @@ main{ position:relative; isolation:isolate; min-height:100vh; padding-top:calc(v
 .mini-poster::before{ content:""; position:absolute; inset:auto 0 0; height:26%; z-index:1; background:linear-gradient(180deg, transparent, color-mix(in oklab, var(--bg) 92%, transparent) 70%) }
 .mini-poster .mp-billing{ position:absolute; z-index:2; inset:auto 7% 3.5%; margin:0; font:500 2.6cqw/1.3 var(--f-m); letter-spacing:.1em; text-align:center; color:color-mix(in oklab, var(--fg) 70%, transparent) }
 
-/* Afiş kartı: afişin altında mono etiket */
+/* Poster card: a mono label under the poster */
 .row{ display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 5 * 22px) / 6); gap:22px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; padding:4px 0 8px }
 .row::-webkit-scrollbar{ display:none }
 @media (max-width:1000px){ .row{ grid-auto-columns:calc((100% - 3 * 16px) / 4.3); gap:16px } }
@@ -156,13 +171,13 @@ main{ position:relative; isolation:isolate; min-height:100vh; padding-top:calc(v
 .lab b{ font-weight:500; color:var(--tx); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:color .2s }
 .card:hover .lab b, .card:focus-visible .lab b{ color:var(--acc, var(--sig)) }
 
-/* Ana sayfa: sekmeler, dönen vitrin, sıralı liste, tür seçkisi */
+/* Home: tabs, rotating showcase, ranked list, genre spotlight */
 .top{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin:22px 0 22px }
 .tabs{ display:inline-flex; gap:4px; padding:4px; border-radius:999px }
 .tabs a{ padding:8px 18px; border-radius:999px; font-weight:600; font-size:14px; color:var(--tx2) }
 .tabs a[aria-current="page"]{ color:#0b0f16; background:var(--tx) }
-/* Vitrin: afiş solda, metin sağda, düğmeler ve noktalar metnin altında sabit. Afişler ve metinler kendi
-   katmanlarında üst üste durur; kartın boyu en uzun metne göre bir kez belirlenir, geçişte hiçbir şey kaymaz. */
+/* Showcase: poster on the left, text on the right, buttons fixed at the bottom of the card. Posters and texts are
+   stacked in their own layers; the card's height is set once by the longest text, so nothing shifts between slides. */
 .show{ position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(120px, 250px) minmax(0, 1fr); grid-template-rows:minmax(0, 1fr) auto;
   column-gap:clamp(18px, 4vw, 48px); row-gap:22px; padding:clamp(20px, 3.4vw, 40px); border-radius:26px; background:#0d1019;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); transition:--s1 1.2s ease, --s2 1.2s ease }
@@ -181,14 +196,14 @@ main{ position:relative; isolation:isolate; min-height:100vh; padding-top:calc(v
 .slide .k{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .show-bar{ display:grid; align-content:end; min-width:0 }
 .show-bar .acts{ margin-top:0 }
-/* Noktalar kartın dışında, hemen altında, ortada. Her nokta kendi kutusunda durur; seçili olan kutusunun
-   içinde uzar, böylece seçim değişince hiçbiri kaymaz. Kutular parmakla seçilecek kadar büyük. */
+/* The dots sit outside the card, right below it, centered. Each dot has its own box and the selected one grows
+   inside it, so nothing moves when the selection changes. The boxes are big enough to tap. */
 .dots{ display:flex; justify-content:center; margin-top:10px }
 .dots button{ display:grid; place-items:center; width:32px; height:28px; border-radius:14px }
 .dots button::before{ content:""; width:8px; height:8px; border-radius:4px; background:rgba(255,255,255,.28); transition:width .3s var(--ease), background-color .3s }
 .dots button:hover::before{ background:rgba(255,255,255,.55) }
 .dots button[aria-current="true"]::before{ width:24px; background:var(--tx) }
-/* Telefonda afiş ve metin yan yana, düğmeler ve noktalar altta kartın tam genişliğinde */
+/* On phones: poster and text side by side, with the buttons below them at the card's full width */
 @media (max-width:640px){
   .show{ grid-template-columns:104px minmax(0, 1fr); column-gap:16px; row-gap:18px }
   .show-art{ grid-row:1; align-self:start }
@@ -215,10 +230,10 @@ main{ position:relative; isolation:isolate; min-height:100vh; padding-top:calc(v
 .chip{ height:34px; padding:0 14px; display:inline-flex; align-items:center; border-radius:999px; font-size:13px; font-weight:600; color:var(--tx2) }
 .chip[aria-pressed="true"]{ color:var(--base); background:var(--tx); box-shadow:none }
 
-/* Film ve dizi sayfası: Letterboxd düzeni; telefonda afiş durur, içerik üstüne kayar */
+/* Film and series page: Letterboxd layout; on phones the poster stays put while the content slides over it */
 .back{ position:relative; height:clamp(260px, 36vw, 440px); margin-top:calc(-1 * (var(--hh) + var(--top))); overflow:hidden }
 .back svg, .back img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.8 }
-/* Üst şerit açık renkli arka planlarda da okunsun diye görselin tepesi koyulaşır */
+/* The top of the image darkens so the header stays legible over light backdrops */
 .back::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(8,11,16,.75), rgba(8,11,16,.25) calc(var(--hh) + var(--top) + 48px), rgba(8,11,16,.45) 55%, var(--base)), radial-gradient(100% 130% at 50% 0%, transparent 45%, rgba(8,11,16,.8)) }
 .fstage{ display:none }
 .fhead{ position:relative; display:grid; grid-template-columns:clamp(150px, 20vw, 240px) minmax(0, 1fr) minmax(180px, 230px); gap:clamp(20px, 3.4vw, 44px); margin-top:clamp(-170px, -12vw, -100px) }
@@ -264,7 +279,7 @@ main{ position:relative; isolation:isolate; min-height:100vh; padding-top:calc(v
 .award .big small{ font:500 12px/1.2 var(--f-m); letter-spacing:.1em; color:var(--tx2) }
 .award p{ margin:0; font-size:14px; color:#c8d3de }
 
-/* Arama ve kişi sayfası */
+/* Search and person pages */
 .ph{ display:grid; gap:14px; margin:28px 0 8px }
 .ph h1{ margin:0; font-weight:800; font-stretch:125%; font-size:clamp(30px, 4vw, 42px); line-height:1 }
 .field{ display:flex; align-items:center; gap:12px; height:56px; max-width:640px; padding:0 18px; border-radius:16px; background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12) }

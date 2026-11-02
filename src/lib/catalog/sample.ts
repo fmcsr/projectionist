@@ -4,12 +4,12 @@ import type { Locale } from '@/i18n/config'
 import { fold, slugify, upperEn, upperTr } from '@/lib/text'
 
 import data from './sample/data.json'
-import { EXTRA_ADDED, EXTRA_TITLES } from './sample/extra'
+import { EXTRA_ADDED, EXTRA_AKA, EXTRA_TITLES } from './sample/extra'
 import { readableAccent, themeFrom } from './theme'
 import type { CatalogSource, Drawing, Kind, Palette, PersonRef, TitleDetail, TitleSummary } from './types'
 
-// Örnek katalog: tasarım prototipindeki 69 yapım ve sonradan eklenenler (sample/extra.ts), afiş çizimleriyle.
-// TMDB anahtarı yokken kullanılır.
+// Sample catalog: the 69 titles from the design prototype plus later additions (sample/extra.ts), with poster drawings.
+// Used when there is no TMDB key.
 type L = { tr: string; en: string }
 export type SampleTitle = {
   id: string
@@ -19,8 +19,8 @@ export type SampleTitle = {
   ys?: string
   d?: string
   d_en?: string
-  pt?: string // afişteki ad, adından farklıysa
-  ps?: string // afişte adın altındaki satır; yoksa yıl
+  pt?: string // title on the poster, if different
+  ps?: string // line under the title on the poster; the year if absent
   ts?: string
   tr?: boolean
   g: string[]
@@ -42,6 +42,7 @@ const GENRES = data.genres as Record<string, string>
 const BOOKS = data.books as unknown as Record<string, Book>
 const DETAILS = data.details as unknown as Record<string, Record<Locale, Details>>
 const POPULAR = data.popular as Record<Kind, string[]>
+// Genre spotlight on the home page. Sample genres are keyed by their Turkish names, as in the prototype data.
 const SPOT: Record<Kind, string[]> = { movie: ['Korku', 'Bilim kurgu', 'Dram', 'Suç', 'Komedi'], tv: ['Dram', 'Suç', 'Gizem', 'Komedi', 'Korku'] }
 
 const get = (id: string) => BY.get(id) as SampleTitle
@@ -52,7 +53,7 @@ const rank = (x: SampleTitle) => {
   return i < 0 ? 99 : i
 }
 
-// Afiş başlığının boyutu: Archivo Expanded büyük harfte harf başına yaklaşık 0,8 em, geniş aralıkta 1,1 em.
+// Poster title size: Archivo Expanded takes about 0.8 em per uppercase letter, 1.1 em when widely spaced.
 function titleSize(s: string, ts?: string) {
   const longest = Math.max(...s.split(' ').map((w) => w.length))
   const n = s.length
@@ -77,7 +78,7 @@ function summary(x: SampleTitle): TitleSummary {
   }
 }
 
-// Kişi anahtarı Türkçe addan, görünen ad dile göre: "Lana ve Lilly Wachowski" / "Lana and Lilly Wachowski".
+// The person key comes from the Turkish name; the shown name follows the language: "Lana ve Lilly Wachowski" / "Lana and Lilly Wachowski".
 function makers(x: SampleTitle, locale: Locale): PersonRef[] {
   if (!x.d) return []
   const keys = x.d.split(/,\s*/)
@@ -116,7 +117,7 @@ function detail(x: SampleTitle, locale: Locale): TitleDetail {
   }
 }
 
-// Kişinin adı geçen yapımlar: yönetmen ya da yaratıcı olarak veya künyesi olan filmlerde oyuncu olarak.
+// Titles a person is credited on: as director or creator, or as cast in films that have full credits.
 function credited(key: string, locale: Locale) {
   const found: { name: string; titles: SampleTitle[] } = { name: '', titles: [] }
   for (const x of TITLES) {
@@ -158,7 +159,9 @@ export const sampleSource: CatalogSource = {
   async search(query, locale) {
     const k = fold(query.trim())
     if (!k) return { titles: [], people: [] }
-    const titles = TITLES.filter((x) => fold(x.t).includes(k)).slice(0, 24).map(summary)
+    const titles = TITLES.filter((x) => [x.t, ...(EXTRA_AKA[x.id] ?? [])].some((name) => fold(name).includes(k)))
+      .slice(0, 24)
+      .map(summary)
     const people = new Map<string, { key: string; name: string; image: null; known: string }>()
     for (const x of TITLES)
       for (const p of makers(x, locale))

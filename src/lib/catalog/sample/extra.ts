@@ -1,16 +1,16 @@
 import type { SampleTitle } from '../sample'
 
-// Prototipten sonra örnek kataloğa eklenen yapımlar ve kapak çizimleri. scripts/extract-sample.mjs yalnızca
-// data.json ve sprite.ts'i yeniden yazar; bu dosyaya dokunmaz.
-// Kapaklar prototipteki çizimlerle aynı dilde: 200×300 alanda düz renk katmanları ve yarım ton noktalar,
-// üstteki %24'lük bant adı taşır. Film sayfasında arka plan olarak çizimin orta bandı görünür.
+// Titles and poster drawings added to the sample catalog after the prototype. scripts/extract-sample.mjs only
+// rewrites data.json and sprite.ts; it never touches this file.
+// The posters follow the prototype's drawings: flat color layers and halftone dots on a 200×300 canvas, with the
+// title in the top 24% band. On film pages the middle band of the drawing shows as the backdrop.
 
 const n = (v: number) => String(+v.toFixed(1))
 
-// Tekrarlanabilir rastgele sayılar: çizim her açılışta aynı çıksın.
+// Repeatable random numbers, so a drawing comes out the same every time.
 const random = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647
 
-// Yarım ton: satır satır, aşağı indikçe büyüyen noktalar (serigrafi dokusu).
+// Halftone: rows of dots that grow toward the bottom (a screenprint texture).
 function halftone(o: { x0: number; x1: number; y0: number; y1: number; step: number; r0: number; r1: number; fill: string; opacity: number }) {
   let dots = ''
   for (let y = o.y0, row = 0; y <= o.y1; y += o.step, row++) {
@@ -35,7 +35,7 @@ const cubic = (p: number[], t: number) => {
   return [at(p[0], p[2], p[4], p[6]), at(p[1], p[3], p[5], p[7])]
 }
 
-// Dune: alacakaranlıkta katman katman kum tepeleri, alçak güneş, sırtta tek bir yolcu.
+// Dune: layered dunes at dusk, a low sun and a lone traveler on a ridge.
 const dune = () => `<symbol id="art-dune" viewBox="0 0 200 300"><defs>
 <linearGradient id="art-dune-s" gradientUnits="userSpaceOnUse" x1="0" y1="64" x2="0" y2="232"><stop offset="0" stop-color="#f4e4c2"/><stop offset=".55" stop-color="#efb978"/><stop offset="1" stop-color="#d9773f"/></linearGradient>
 <radialGradient id="art-dune-h" gradientUnits="userSpaceOnUse" cx="132" cy="166" r="76"><stop offset="0" stop-color="#fff7e4" stop-opacity=".85"/><stop offset="1" stop-color="#fff7e4" stop-opacity="0"/></radialGradient>
@@ -54,10 +54,10 @@ ${halftone({ x0: 0, x1: 200, y0: 150, y1: 198, step: 5, r0: 0.3, r1: 1.5, fill: 
 <path d="M96.6 210.4C110 211 124 213.5 136 217" fill="none" stroke="#8b4422" stroke-width="1" opacity=".55"/>
 </symbol>`
 
-// Dune: Part Two: kızıl gökte tutulma; kumdan bir kemer gibi yükselip yeniden kuma dalan dev solucan,
-// tepesinde tutulmanın ışığına karşı duran küçük bir binici.
+// Dune: Part Two: an eclipse in a red sky; a giant worm arching out of the sand and back in,
+// with a small rider on top against the eclipse's glow.
 function dune2() {
-  // Kemer iki yarım elips arasında kalan halkalı bir bant; uçları kumun altına girer.
+  // The arch is a ringed band between two half ellipses; its ends dive under the sand.
   const [cx, cy, ox, oy, ix, iy] = [100, 262, 90, 68, 68, 47]
   let rings = ''
   for (let a = 186; a <= 354; a += 7) {
@@ -89,7 +89,7 @@ ${halftone({ x0: 0, x1: 200, y0: 186, y1: 262, step: 5, r0: 0.3, r1: 1.6, fill: 
 </symbol>`
 }
 
-// Yüzüklerin Efendisi: İki Kule. Fırtınalı gökte Orthanc ve Barad-dûr; kulenin tepesinde Göz.
+// The Lord of the Rings: The Two Towers. Orthanc and Barad-dûr in a stormy sky, with the Eye on top.
 const lotr2 = () => `<symbol id="art-lotr2" viewBox="0 0 200 300"><defs>
 <linearGradient id="art-lotr2-s" gradientUnits="userSpaceOnUse" x1="0" y1="64" x2="0" y2="262"><stop offset="0" stop-color="#1b211a"/><stop offset=".5" stop-color="#46523f"/><stop offset="1" stop-color="#a8b28f"/></linearGradient>
 <radialGradient id="art-lotr2-e" gradientUnits="userSpaceOnUse" cx="146" cy="104" r="36"><stop offset="0" stop-color="#ffb24a" stop-opacity=".9"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
@@ -108,9 +108,9 @@ ${halftone({ x0: 0, x1: 200, y0: 200, y1: 262, step: 5, r0: 0.3, r1: 1.4, fill: 
 <path d="M0 262C40 256 70 262 100 258C140 252 170 262 200 256V300H0Z" fill="#10130e"/>
 </symbol>`
 
-// Yüzüklerin Efendisi: Kralın Dönüşü. Gece mavisinde Gondor'un Ak Ağacı, yedi yıldız ve taç.
+// The Lord of the Rings: The Return of the King. The White Tree of Gondor, seven stars and a crown in night blue.
 function lotr3() {
-  // Ağacın sol yarısı; sağ yarı aynası. Her dalın üstünde yukarı kıvrılan sürgünler ve uçlarında çiçekler.
+  // Left half of the tree; the right half mirrors it. Each branch has upturned shoots with blossoms at the tips.
   const branches = [
     { d: [99, 238, 82, 232, 60, 228, 46, 210], tip: [46, 210, 38, 200, 37, 189, 42, 180], w: 2.5 },
     { d: [99, 224, 86, 216, 68, 210, 60, 192], tip: [60, 192, 55, 183, 56, 173, 61, 166], w: 2.1 },
@@ -156,7 +156,7 @@ function lotr3() {
 </symbol>`
 }
 
-// Hobbit: Beklenmedik Yolculuk. Tepenin içinde yuvarlak yeşil kapı, yanan pencereler, bacadan duman.
+// The Hobbit: An Unexpected Journey. A round green door in a hill, lit windows and chimney smoke.
 function hobbit1() {
   let planks = ''
   for (let x = 74; x <= 126; x += 7.4) planks += `M${n(x)} 188V256`
@@ -195,7 +195,7 @@ ${flowers}
 </symbol>`
 }
 
-// Hobbit: Smaug'un Çorak Toprakları. Kızıl pullar arasında ejderhanın altın gözü; altta hazine.
+// The Hobbit: The Desolation of Smaug. The dragon's golden eye among red scales, with treasure below.
 function hobbit2() {
   let scales = ''
   for (let y = 84, row = 0; y <= 300; y += 10, row++) {
@@ -209,7 +209,7 @@ function hobbit2() {
     const a = (k / 36) * 2 * Math.PI
     fibres += `M${n(100 + 8 * Math.cos(a))} ${n(182 + 8 * Math.sin(a))}L${n(100 + 44 * Math.cos(a))} ${n(182 + 44 * Math.sin(a))}`
   }
-  // Hazine yığını: altınlar yığının üst yüzünde; en alttaki koyu şerit yönetmen adı için boş kalır.
+  // Treasure pile: coins sit on top of the pile; the dark strip at the very bottom stays clear for the director's name.
   const rnd = random(19)
   let gold = ''
   for (let i = 0; i < 46; i++) {
@@ -234,7 +234,7 @@ function hobbit2() {
 </symbol>`
 }
 
-// Hobbit: Beş Ordunun Savaşı. Yalnız Dağ, kapısında ışık; gökte kartallar, ovada beş ordunun sancakları.
+// The Hobbit: The Battle of the Five Armies. The Lonely Mountain with light at its gate, eagles above and the five armies' banners below.
 function hobbit3() {
   const rnd = random(5)
   let spears = ''
@@ -376,7 +376,7 @@ export const EXTRA_TITLES: SampleTitle[] = [
   },
 ]
 
-// "Yeni eklenenler" sırası: aynı gün eklenenler bu sırayla görünür.
+// "Recently added" order: titles added on the same day appear in this order.
 export const EXTRA_ADDED: Record<string, string> = {
   dune2: '2026-11-02',
   lotr3: '2026-11-02',
@@ -385,4 +385,45 @@ export const EXTRA_ADDED: Record<string, string> = {
   lotr2: '2026-11-02',
   hobbit1: '2026-11-02',
   hobbit3: '2026-11-02',
+}
+
+// Turkish release titles. The sample catalog shows titles under their original names; search also matches these
+// ("yüzüklerin efendisi", "çöl gezegeni", "denizin dişleri"). With TMDB, Turkish titles are searched anyway.
+export const EXTRA_AKA: Record<string, string[]> = {
+  lotr: ['Yüzüklerin Efendisi: Yüzük Kardeşliği'],
+  lotr2: ['Yüzüklerin Efendisi: İki Kule'],
+  lotr3: ['Yüzüklerin Efendisi: Kralın Dönüşü'],
+  hobbit1: ['Hobbit: Beklenmedik Yolculuk'],
+  hobbit2: ["Hobbit: Smaug'un Çorak Toprakları"],
+  hobbit3: ['Hobbit: Beş Ordunun Savaşı'],
+  dune: ['Dune: Çöl Gezegeni'],
+  dune2: ['Dune: Çöl Gezegeni Bölüm İki'],
+  jaws: ['Denizin Dişleri'],
+  psycho: ['Sapık'],
+  shining: ['Cinnet'],
+  alien: ['Yaratık'],
+  lambs: ['Kuzuların Sessizliği'],
+  se7en: ['Yedi'],
+  rearwindow: ['Arka Pencere'],
+  halloween: ['Cadılar Bayramı'],
+  getout: ['Kapan'],
+  bladerunner: ['Bıçak Sırtı'],
+  odyssey: ['2001: Bir Uzay Destanı'],
+  ce3k: ['Üçüncü Türden Yakınlaşmalar'],
+  bttf: ['Geleceğe Dönüş'],
+  interstellar: ['Yıldızlararası'],
+  starwars: ['Yıldız Savaşları'],
+  t2: ['Terminatör 2: Mahşer Günü'],
+  inception: ['Başlangıç'],
+  raiders: ['Kutsal Hazine Avcıları'],
+  spirited: ['Ruhların Kaçışı'],
+  godfather: ['Baba'],
+  pulp: ['Ucuz Roman'],
+  fightclub: ['Dövüş Kulübü'],
+  shawshank: ['Esaretin Bedeli'],
+  taxi: ['Taksi Şoförü'],
+  parasite: ['Parazit'],
+  goodfellas: ['Sıkı Dostlar'],
+  got: ['Taht Oyunları'],
+  xfiles: ['Gizli Dosyalar'],
 }

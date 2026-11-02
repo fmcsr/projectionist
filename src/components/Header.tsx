@@ -1,14 +1,14 @@
 import Link from 'next/link'
 
-import type { Locale } from '@/i18n/config'
+import { type Locale, intlLocale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
 
 import { HeaderSearch } from './HeaderSearch'
 import { Menu } from './Menu'
 import { Reel } from './Reel'
 
-// Sade başlık: logo, arama ve menü. Cam yalnızca kontrollerde.
-// Film sayfasında kaydırınca film adı logonun yerine geçer (hd-title, HeaderScroll doldurur).
+// Simple header: logo, search and menu. Glass only on controls.
+// On film pages the film title replaces the wordmark on scroll (hd-title, filled by HeaderScroll).
 export function Header({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <header className="hd">
@@ -18,7 +18,16 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary }) {
           <span className="wm">PROJECTIONIST</span>
         </Link>
         <span className="hd-title" id="hd-title" aria-hidden="true" />
-        <HeaderSearch locale={locale} label={t.search} />
+        <HeaderSearch
+          locale={locale}
+          labels={{
+            search: t.search,
+            titles: t.titlesFound.toLocaleUpperCase(intlLocale(locale)),
+            people: t.peopleFound.toLocaleUpperCase(intlLocale(locale)),
+            all: t.allResults,
+            none: t.noMatch,
+          }}
+        />
         <Menu locale={locale} t={t} />
       </div>
     </header>

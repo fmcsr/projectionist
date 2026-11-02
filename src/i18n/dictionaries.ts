@@ -1,6 +1,6 @@
 import type { Locale } from './config'
 
-// Arayüz metinleri. Arayüz neşeli; hap bilgiler makinistin kuru sesiyle yazılır.
+// Interface text. The interface is cheerful; facts are written in the projectionist's dry voice.
 const tr = {
   home: 'Projectionist, ana sayfa',
   search: 'Film, kişi ya da bilgi ara',
@@ -44,6 +44,8 @@ const tr = {
   peopleFound: 'Kişiler',
   noResults: 'Sonuç yok. Türkçe karakter yazmadan da arayabilirsin: “eskiya”.',
   knownFor: 'Yapımları',
+  allResults: 'Tüm sonuçlar',
+  noMatch: 'Eşleşen yapım ya da kişi yok.',
   sampleNote: 'Örnek katalog gösteriliyor: afişler kendi çizimlerimiz. TMDB anahtarı eklenince gerçek katalog gelir.',
   notFound: 'Bu sayfa bulunamadı.',
   backHome: 'Ana sayfaya dön',
@@ -105,6 +107,8 @@ const en: typeof tr = {
   peopleFound: 'People',
   noResults: 'No results.',
   knownFor: 'Known for',
+  allResults: 'All results',
+  noMatch: 'No matching titles or people.',
   sampleNote: 'Showing the sample catalog: the posters are our own drawings. The real catalog appears once a TMDB key is added.',
   notFound: 'This page could not be found.',
   backHome: 'Back to home',
