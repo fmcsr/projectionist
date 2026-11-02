@@ -1,0 +1,53 @@
+# Projectionist
+
+Filmler ve diziler için Letterboxd'a rakip bir site: kaydet, puanla, yorumla, listele, takip et. Fark: sahnesine ve kaynağına bağlı, doğrulanmış hap bilgiler. Türkçe ve İngilizce.
+
+- İlk sürümün kapsamı: [`docs/ilk-surum-kapsami.md`](docs/ilk-surum-kapsami.md)
+- Tasarım panosu (bütün görsel kararlar): https://claude.ai/artifact/9or6LebMJJTUbxWiuA7bzD
+- Tasarım prototipi: https://claude.ai/artifact/GLmyeqSQ2PhfPoqkBnLBrg (yerel kopyası `docs/prototip.html`)
+
+## Durum
+
+Aşama 1 (Kurulum):
+
+- [x] Next.js 16 ve Payload CMS 3.91; yerelde SQLite
+- [x] Tasarım sistemi: renkler, perde ışıması, yazı karakterleri, başlık, menü, yüzen kaydet düğmesi
+- [x] İki dil: `/tr` ve `/en`; kök adres tarayıcının diline göre yönlenir
+- [x] İçerik yönetimi: Yapımlar ve Hap bilgiler (iki dilli, taslak ve yayın)
+- [x] TMDB bağlantısı (anahtar bekleniyor)
+- [ ] Supabase: Postgres ve giriş (hesap bekleniyor)
+- [ ] Vercel'de ilk yayın (hesap bekleniyor)
+
+## Çalıştırma
+
+```bash
+npm install
+npm run dev
+```
+
+Site: http://localhost:3000 · Yönetim paneli: http://localhost:3000/admin (ilk açılışta yönetici hesabı oluşturulur).
+
+Ortam değişkenleri `.env` dosyasında durur; örneği `.env.example`.
+
+| Değişken | Ne işe yarar |
+| --- | --- |
+| `DATABASE_URL` | Yerelde `file:./projectionist.db` (SQLite). Supabase'e geçince Postgres bağlantı adresi. |
+| `PAYLOAD_SECRET` | Payload'ın şifreleme anahtarı: rastgele, uzun bir değer. |
+| `TMDB_READ_TOKEN` | TMDB'nin "API Read Access Token" anahtarı (themoviedb.org → Ayarlar → API). |
+
+## Klasörler
+
+| Yol | İçerik |
+| --- | --- |
+| `src/app/(frontend)/[locale]` | Site sayfaları (`tr`, `en`) |
+| `src/app/(payload)` | Yönetim paneli ve API (Payload) |
+| `src/collections` | İçerik modelleri: Yapımlar, Hap bilgiler, Kullanıcılar, Medya |
+| `src/components` | Başlık, menü, makara logosu, afiş kartı, yüzen düğme |
+| `src/i18n` | Diller ve arayüz metinleri |
+| `src/lib/tmdb.ts` | TMDB istemcisi |
+
+## Notlar
+
+- **Node sürümü:** Payload 3.92 ve sonrası Node 22.23 ya da üstünü istiyor. Bu makinede 22.17 olduğu için Payload 3.91.0'a sabitlendi; Node güncellenince yükseltilebilir.
+- **Büyük harf:** Türkçede i → İ kuralı İngilizce adları bozduğu için metinler CSS'te değil, kodda, metnin diline göre büyütülür.
+- **TMDB atfı:** Altbilgideki "TMDB tarafından onaylanmış değildir" cümlesi TMDB'nin kullanım koşullarının gereği; kaldırılmamalı.

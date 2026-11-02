@@ -1,0 +1,44 @@
+const PATHS = {
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </>
+  ),
+  menu: <path d="M4 7h16M4 12h16M4 17h10" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  film: (
+    <>
+      <rect x="4" y="5" width="16" height="14" rx="2" />
+      <path d="M8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4" />
+    </>
+  ),
+  tv: (
+    <>
+      <rect x="3" y="6" width="18" height="12" rx="2" />
+      <path d="M9 21h6" />
+    </>
+  ),
+  book: (
+    <>
+      <path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z" />
+      <path d="M5 18a2 2 0 0 1 2-2h11" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5" />
+    </>
+  ),
+}
+
+export type IconName = keyof typeof PATHS
+
+export function Icon({ name }: { name: IconName }) {
+  return (
+    <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {PATHS[name]}
+    </svg>
+  )
+}
