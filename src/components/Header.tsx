@@ -8,6 +8,7 @@ import { Menu } from './Menu'
 import { Reel } from './Reel'
 
 // Sade başlık: logo, arama ve menü. Cam yalnızca kontrollerde.
+// Film sayfasında kaydırınca film adı logonun yerine geçer (hd-title, HeaderScroll doldurur).
 export function Header({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <header className="hd">
@@ -15,11 +16,12 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary }) {
         <Link className="logo" href={`/${locale}`} aria-label={t.home}>
           <Reel />
           <span className="wm">PROJECTIONIST</span>
+          <span className="hd-title" id="hd-title" aria-hidden="true" />
         </Link>
-        <button className="srch glass" type="button" disabled title={t.soon} aria-label={`${t.search} (${t.soon})`}>
+        <Link className="srch glass" href={`/${locale}/search`} aria-label={t.search}>
           <Icon name="search" />
           <span>{t.search}</span>
-        </button>
+        </Link>
         <Menu locale={locale} t={t} />
       </div>
     </header>

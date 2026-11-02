@@ -18,6 +18,14 @@ Aşama 1 (Kurulum):
 - [ ] Supabase: Postgres ve giriş (hesap bekleniyor)
 - [ ] Vercel'de ilk yayın (hesap bekleniyor)
 
+Aşama 2 (Katalog):
+
+- [x] İki kaynaklı katalog: `TMDB_READ_TOKEN` varsa TMDB'nin bütün kataloğu, yoksa prototipteki 69 yapımlık örnek katalog (kendi afiş çizimlerimizle)
+- [x] Ana sayfa (S1): dönen vitrin, popüler, vizyondakiler / yeni eklenenler, en yüksek puanlılar, tür seçkisi; filmler `/tr`, diziler `/tr/series`
+- [x] Film ve dizi sayfası (F1): ışık filmin renklerine geçer (TMDB'de renkler afişten çıkarılır); telefonda afiş arkada durur, içerik üstüne kayar
+- [x] Arama (Türkçe karakter yazmadan da bulur), kişi sayfası, iki dilli 404
+- [ ] Gerçek TMDB verisiyle deneme (anahtar bekleniyor)
+
 ## Çalıştırma
 
 ```bash
@@ -42,12 +50,16 @@ Ortam değişkenleri `.env` dosyasında durur; örneği `.env.example`.
 | `src/app/(frontend)/[locale]` | Site sayfaları (`tr`, `en`) |
 | `src/app/(payload)` | Yönetim paneli ve API (Payload) |
 | `src/collections` | İçerik modelleri: Yapımlar, Hap bilgiler, Kullanıcılar, Medya |
-| `src/components` | Başlık, menü, makara logosu, afiş kartı, yüzen düğme |
+| `src/components` | Başlık, menü, makara logosu, afiş ve kart, vitrin, arama kutusu |
+| `src/components/views` | Ana sayfa ve film sayfası (filmler ve diziler aynı görünümü paylaşır) |
 | `src/i18n` | Diller ve arayüz metinleri |
-| `src/lib/tmdb.ts` | TMDB istemcisi |
+| `src/lib/catalog` | Katalog: TMDB kaynağı, örnek katalog, afişten renk çıkarma, tema |
+| `scripts/extract-sample.mjs` | Örnek kataloğu ve afiş çizimlerini `docs/prototip.html`'den çıkarır |
 
 ## Notlar
 
 - **Node sürümü:** Payload 3.92 ve sonrası Node 22.23 ya da üstünü istiyor. Bu makinede 22.17 olduğu için Payload 3.91.0'a sabitlendi; Node güncellenince yükseltilebilir.
 - **Büyük harf:** Türkçede i → İ kuralı İngilizce adları bozduğu için metinler CSS'te değil, kodda, metnin diline göre büyütülür.
 - **TMDB atfı:** Altbilgideki "TMDB tarafından onaylanmış değildir" cümlesi TMDB'nin kullanım koşullarının gereği; kaldırılmamalı.
+- **Adresler:** TMDB yapımları `/tr/film/78-blade-runner` biçiminde; numara yeterli, yanlış ya da eksik ad doğru adrese yönlenir.
+- **dynamicParams:** `[locale]/layout.tsx`'te `dynamicParams = false` kullanılmamalı; Next bunu alt sayfalara da uygular ve film adresleri 404 olur.

@@ -1,16 +1,38 @@
-import Image from 'next/image'
+import Link from 'next/link'
+import type { CSSProperties, ReactNode } from 'react'
 
-// Afiş kartı: afiş ve altında mono etiket (A3). Film sayfaları gelene kadar bağlantısız.
-export function Card({ title, year, poster }: { title: string; year: string; poster: string | null }) {
+import type { Locale } from '@/i18n/config'
+import { titleHref } from '@/lib/catalog/links'
+import type { TitleSummary } from '@/lib/catalog/types'
+
+import { Poster } from './Poster'
+
+// Afiş kartı: afiş ve altında mono etiket (A3). Üzerine gelince etiket filmin renginde yanar.
+// Ekran okuyucu büyük harfli etiketi harf harf okumasın diye ad, yazıldığı gibi aria-label'da.
+export function Card({ t, locale, extra }: { t: TitleSummary; locale: Locale; extra?: ReactNode }) {
   return (
-    <div className="card">
-      <div className="poster">
-        {poster && <Image src={poster} alt="" width={342} height={513} sizes="(max-width: 640px) 40vw, 180px" />}
-      </div>
+    <Link
+      className="card"
+      href={titleHref(locale, t)}
+      aria-label={t.year ? `${t.title} (${t.year})` : t.title}
+      style={t.accent ? ({ '--acc': t.accent } as CSSProperties) : undefined}
+    >
+      <Poster poster={t.poster} />
       <span className="lab">
-        <b>{title}</b>
-        <span>{year}</span>
+        <b>{t.label}</b>
+        <span>{t.year}</span>
       </span>
+      {extra}
+    </Link>
+  )
+}
+
+export function Row({ items, locale }: { items: TitleSummary[]; locale: Locale }) {
+  return (
+    <div className="row">
+      {items.map((t) => (
+        <Card key={`${t.kind}-${t.key}`} t={t} locale={locale} />
+      ))}
     </div>
   )
 }

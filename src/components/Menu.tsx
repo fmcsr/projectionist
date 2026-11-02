@@ -37,7 +37,7 @@ export function Menu({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   // Aynı sayfanın diğer dildeki adresi: /tr/... ↔ /en/...
   const swap = (l: Locale) => pathname.replace(/^\/(tr|en)(?=\/|$)/, `/${l}`) || `/${l}`
-  const soon = (icon: 'tv' | 'book' | 'user', label: string) => (
+  const soon = (icon: 'book' | 'user', label: string) => (
     <span className="off" aria-disabled="true">
       <Icon name={icon} />
       {label}
@@ -65,7 +65,10 @@ export function Menu({ locale, t }: { locale: Locale; t: Dictionary }) {
             <Icon name="film" />
             {t.films}
           </Link>
-          {soon('tv', t.series)}
+          <Link href={`/${locale}/series`}>
+            <Icon name="tv" />
+            {t.series}
+          </Link>
           {soon('book', t.diary)}
           {soon('user', t.profile)}
           <hr />

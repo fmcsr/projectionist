@@ -7,6 +7,13 @@ const PATHS = {
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h10" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  heart: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v4l3 2" />
+    </>
+  ),
   film: (
     <>
       <rect x="4" y="5" width="16" height="14" rx="2" />
