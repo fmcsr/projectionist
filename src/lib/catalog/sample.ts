@@ -1,7 +1,7 @@
 import 'server-only'
 
 import type { Locale } from '@/i18n/config'
-import { fold, slugify, upperEn, upperTr } from '@/lib/text'
+import { matches, slugify, upperEn, upperTr } from '@/lib/text'
 
 import data from './sample/data.json'
 import { readableAccent, themeFrom } from './theme'
@@ -157,15 +157,14 @@ export const sampleSource: CatalogSource = {
     return x && x.kind === kind ? detail(x, locale) : null
   },
   async search(query, locale) {
-    const k = fold(query.trim())
-    if (!k) return { titles: [], people: [] }
-    const titles = TITLES.filter((x) => [x.t, ...(x.aka ?? [])].some((name) => fold(name).includes(k)))
+    if (!query.trim()) return { titles: [], people: [] }
+    const titles = TITLES.filter((x) => [x.t, ...(x.aka ?? [])].some((name) => matches(name, query)))
       .slice(0, 24)
       .map(summary)
     const people = new Map<string, { key: string; name: string; image: null; known: string }>()
     for (const x of TITLES)
       for (const p of makers(x, locale))
-        if (fold(p.name).includes(k)) {
+        if (matches(p.name, query)) {
           const prev = people.get(p.key)
           people.set(p.key, { key: p.key, name: p.name, image: null, known: prev ? `${prev.known}, ${x.t}` : x.t })
         }

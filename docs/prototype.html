@@ -1111,15 +1111,19 @@ const DATA = {"titles":[{"id":"jaws","kind":"film","t":"Jaws","y":1975,"g":["Ger
     if (!keepFocus && opener && document.contains(opener)) opener.focus();
     opener = null;
   }
-  // Search: films, series, directors and fact titles. Titles also match their Turkish release names ("aka").
-  const named = (f, k) => [f.t, ...(f.aka || [])].some(s => fold(s).includes(k));
+  // Search: films, series, directors and fact titles. Every word of the query must start a word of the name, so "dun"
+  // finds Dune but not "Beş Ordunun Savaşı"; the name without punctuation counts as a word too ("gora" finds G.O.R.A.).
+  // Titles also match their Turkish release names ("aka").
+  const words = s => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const hits = (s, k) => { const w = words(s), q = words(k); w.push(w.join('')); return q.length > 0 && q.every(x => w.some(y => y.startsWith(x))); };
+  const named = (f, k) => [f.t, ...(f.aka || [])].some(s => hits(s, k));
   function searchResults(q) {
     const k = fold(q.trim());
     if (!k) return '';
-    const hit = TITLES.filter(f => named(f, k) || (f.d && fold(f.d + ' ' + (f.d_en || '')).includes(k))).slice(0, 8)
+    const hit = TITLES.filter(f => named(f, k) || (f.d && hits(f.d + ' ' + (f.d_en || ''), k))).slice(0, 8)
       .map(f => `<a href="${href(f)}">${posterHTML(f)}<span><b>${esc(f.t)}</b><span>${esc(f.ys || f.y)}${dir(f) ? ' · ' + esc(upper(f, dir(f))) : ''}</span></span><em>${f.kind === 'dizi' ? t('kindSeries') : t('kindFilm')}</em></a>`);
     const facts = [];
-    for (const [id, b] of Object.entries(DATA.books)) b.facts.forEach((x, i) => { if (facts.length < 4 && fold(L(x.title)).includes(k)) facts.push(`<a href="${href(BY[id])}" data-after="f-${id}-${i}">${posterHTML(BY[id])}<span><b>${esc(L(x.title))}</b><span>${esc(BY[id].t)} · ${tc(Object.values(x.at)[0])}</span></span><em>${t('facts')}</em></a>`); });
+    for (const [id, b] of Object.entries(DATA.books)) b.facts.forEach((x, i) => { if (facts.length < 4 && hits(L(x.title), k)) facts.push(`<a href="${href(BY[id])}" data-after="f-${id}-${i}">${posterHTML(BY[id])}<span><b>${esc(L(x.title))}</b><span>${esc(BY[id].t)} · ${tc(Object.values(x.at)[0])}</span></span><em>${t('facts')}</em></a>`); });
     const all = [...hit, ...facts];
     return all.length ? all.join('') : `<p class="none">${t('noResults')}</p>`;
   }
