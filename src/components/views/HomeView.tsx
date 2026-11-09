@@ -43,6 +43,8 @@ export async function HomeView({ kind, locale }: { kind: Kind; locale: Locale })
   return (
     <div className="page">
       <div className="wrap">
+        {/* The page's main heading, for screen readers and search engines; the tabs below show it visually. */}
+        <h1 className="vh">{kind === 'movie' ? t.films : t.series}</h1>
         <div className="top">
           <Today locale={locale} />
           <nav className="tabs glass" aria-label={`${t.films} / ${t.series}`}>
