@@ -4,12 +4,11 @@ import type { Locale } from '@/i18n/config'
 import { fold, slugify, upperEn, upperTr } from '@/lib/text'
 
 import data from './sample/data.json'
-import { EXTRA_ADDED, EXTRA_AKA, EXTRA_TITLES } from './sample/extra'
 import { readableAccent, themeFrom } from './theme'
 import type { CatalogSource, Drawing, Kind, Palette, PersonRef, TitleDetail, TitleSummary } from './types'
 
-// Sample catalog: the 69 titles from the design prototype plus later additions (sample/extra.ts), with poster drawings.
-// Used when there is no TMDB key.
+// Sample catalog: the titles of the design prototype (docs/prototype.html) with their poster drawings, extracted by
+// scripts/extract-sample.mjs. Used when there is no TMDB key.
 type L = { tr: string; en: string }
 export type SampleTitle = {
   id: string
@@ -23,6 +22,7 @@ export type SampleTitle = {
   ps?: string // line under the title on the poster; the year if absent
   ts?: string
   tr?: boolean
+  aka?: string[] // Turkish release titles; search matches them too ("yüzüklerin efendisi", "saplantı")
   g: string[]
   pal: Palette
   log: L
@@ -36,7 +36,7 @@ type Details = {
   awards?: { k: string; big: string; small: string; gist: string }[]
 }
 
-const TITLES = [...(data.titles as unknown as SampleTitle[]), ...EXTRA_TITLES]
+const TITLES = data.titles as unknown as SampleTitle[]
 const BY = new Map(TITLES.map((x) => [x.id, x]))
 const GENRES = data.genres as Record<string, string>
 const BOOKS = data.books as unknown as Record<string, Book>
@@ -134,7 +134,7 @@ function credited(key: string, locale: Locale) {
 export const sampleSource: CatalogSource = {
   name: 'sample',
   async home(kind, locale) {
-    const added = Object.entries({ ...(data.added as Record<string, string>), ...EXTRA_ADDED })
+    const added = Object.entries(data.added as Record<string, string>)
       .filter(([id]) => BY.get(id)?.kind === kind)
       .sort((a, b) => b[1].localeCompare(a[1]))
     return {
@@ -159,7 +159,7 @@ export const sampleSource: CatalogSource = {
   async search(query, locale) {
     const k = fold(query.trim())
     if (!k) return { titles: [], people: [] }
-    const titles = TITLES.filter((x) => [x.t, ...(EXTRA_AKA[x.id] ?? [])].some((name) => fold(name).includes(k)))
+    const titles = TITLES.filter((x) => [x.t, ...(x.aka ?? [])].some((name) => fold(name).includes(k)))
       .slice(0, 24)
       .map(summary)
     const people = new Map<string, { key: string; name: string; image: null; known: string }>()

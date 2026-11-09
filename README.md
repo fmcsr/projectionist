@@ -35,11 +35,11 @@ Phase 1 (Setup):
 
 Phase 2 (Catalog):
 
-- [x] Two-source catalog: the full TMDB catalog when `TMDB_READ_TOKEN` is set, otherwise the prototype's sample catalog of 69 titles with our own poster drawings
+- [x] Two-source catalog: the full TMDB catalog when `TMDB_READ_TOKEN` is set, otherwise the prototype's sample catalog of 78 titles with our own poster drawings
 - [x] Home (S1): rotating showcase, popular, in cinemas / recently added, top rated, genre spotlight; films at `/en`, series at `/en/series`
 - [x] Film and series page (F1): the light shifts to the film's colors (with TMDB, the colors come from the poster); on phones the poster stays put while the content slides over it
 - [x] Search (finds Turkish titles without Turkish characters), person page, bilingual 404
-- [x] The Dune films and the Lord of the Rings and Hobbit trilogies added to the sample catalog, each with its own poster drawing (`src/lib/catalog/sample/extra.ts`)
+- [x] The Dune films, the Lord of the Rings and Hobbit trilogies, Obsession and Backrooms added to the sample catalog, each with its own poster drawing. Like every sample title they live in `docs/prototype.html`; search also matches their Turkish release titles
 - [ ] Testing with real TMDB data (waiting for an API key)
 
 ## Running
