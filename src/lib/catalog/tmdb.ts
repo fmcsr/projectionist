@@ -200,9 +200,10 @@ export const tmdbSource: CatalogSource = {
     type P = { id: number; name: string; biography: string; profile_path: string | null; combined_credits?: { cast: Item[]; crew: (Item & { job: string })[] } }
     const p = await get<P>(`/person/${id}`, { language: tmdbLanguage(locale), append_to_response: 'combined_credits' })
     if (!p) return null
-    const seen = new Set<number>()
+    // A film and a series can share a TMDB id, so a credit is identified by both.
+    const seen = new Set<string>()
     const known = [...(p.combined_credits?.cast ?? []), ...(p.combined_credits?.crew ?? [])]
-      .filter((x) => x.poster_path && (x.media_type === 'movie' || x.media_type === 'tv') && !seen.has(x.id) && seen.add(x.id))
+      .filter((x) => x.poster_path && (x.media_type === 'movie' || x.media_type === 'tv') && !seen.has(`${x.media_type}${x.id}`) && seen.add(`${x.media_type}${x.id}`))
       .sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))
       .slice(0, 24)
       .map((x) => summary(x, locale, 'movie'))
