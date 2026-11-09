@@ -21,6 +21,8 @@ export function HeaderSearch({ locale, labels }: { locale: Locale; labels: Label
   const router = useRouter()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  // The suggestions show only while the box has focus; clicking elsewhere hides them and keeps the text.
+  const [focused, setFocused] = useState(false)
   const [value, setValue] = useState('')
   const [found, setFound] = useState<{ q: string; result: SearchResult } | null>(null)
   const [active, setActive] = useState(-1)
@@ -52,7 +54,7 @@ export function HeaderSearch({ locale, labels }: { locale: Locale; labels: Label
   const result = found && found.q === query ? found.result : null
   const links = result ? [...result.titles.map((t) => titleHref(locale, t)), ...result.people.map((p) => personHref(locale, p))] : []
   const all = `/${locale}/search?q=${encodeURIComponent(query)}`
-  const listed = open && query.length > 0 && result !== null
+  const listed = open && focused && query.length > 0 && result !== null
 
   // Suggestions load when typing pauses; a new request cancels the previous one.
   const suggest = (q: string) => {
@@ -105,8 +107,14 @@ export function HeaderSearch({ locale, labels }: { locale: Locale; labels: Label
           setValue(e.target.value)
           suggest(e.target.value.trim())
         }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => !value.trim() && setOpen(false)}
+        onFocus={() => {
+          setOpen(true)
+          setFocused(true)
+        }}
+        onBlur={() => {
+          setFocused(false)
+          if (!value.trim()) setOpen(false)
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
             setValue('')
@@ -125,38 +133,55 @@ export function HeaderSearch({ locale, labels }: { locale: Locale; labels: Label
       <button className="srch-open" type="button" aria-label={labels.search} onClick={() => setOpen(true)} />
       {listed && (
         // Keep focus in the box on mouse down; otherwise the list closes before the click lands.
-        <div className="srch-pop" id="srch-pop" role="listbox" aria-label={labels.search} onMouseDown={(e) => e.preventDefault()}>
-          {result.titles.length > 0 && <p className="srch-head">{labels.titles}</p>}
-          {result.titles.map((t, i) => (
-            <Link key={`${t.kind}-${t.key}`} id={`srch-${i}`} href={links[i]} className="srch-item" role="option" aria-selected={active === i}>
-              <Poster poster={t.poster} sizes="30px" />
-              <span>
-                <b>{t.title}</b>
-                <small>{t.year}</small>
-              </span>
-            </Link>
-          ))}
-          {result.people.length > 0 && <p className="srch-head">{labels.people}</p>}
-          {result.people.map((p, j) => {
-            const i = result.titles.length + j
-            return (
-              <Link key={p.key} id={`srch-${i}`} href={links[i]} className="srch-item" role="option" aria-selected={active === i}>
-                <span className="srch-dot" aria-hidden="true">
-                  <Icon name="user" />
-                </span>
-                <span>
-                  <b>{p.name}</b>
-                  {p.known && <small>{p.known}</small>}
-                </span>
-              </Link>
-            )
-          })}
+        // The listbox holds only the options (in two named groups); the arrow keys move through them, so Tab skips them.
+        <div className="srch-pop" onMouseDown={(e) => e.preventDefault()}>
+          <div id="srch-pop" role="listbox" aria-label={labels.search}>
+            {result.titles.length > 0 && (
+              <div role="group" aria-label={labels.titles}>
+                <p className="srch-head" aria-hidden="true">
+                  {labels.titles}
+                </p>
+                {result.titles.map((t, i) => (
+                  <Link key={`${t.kind}-${t.key}`} id={`srch-${i}`} href={links[i]} className="srch-item" role="option" aria-selected={active === i} tabIndex={-1}>
+                    <Poster poster={t.poster} sizes="30px" />
+                    <span>
+                      <b>{t.title}</b>
+                      <small>{t.year}</small>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+            {result.people.length > 0 && (
+              <div role="group" aria-label={labels.people}>
+                <p className="srch-head" aria-hidden="true">
+                  {labels.people}
+                </p>
+                {result.people.map((p, j) => {
+                  const i = result.titles.length + j
+                  return (
+                    <Link key={p.key} id={`srch-${i}`} href={links[i]} className="srch-item" role="option" aria-selected={active === i} tabIndex={-1}>
+                      <span className="srch-dot" aria-hidden="true">
+                        <Icon name="user" />
+                      </span>
+                      <span>
+                        <b>{p.name}</b>
+                        {p.known && <small>{p.known}</small>}
+                      </span>
+                    </Link>
+                  )
+                })}
+              </div>
+            )}
+          </div>
           {links.length > 0 ? (
-            <Link className="srch-all" href={all}>
+            <Link className="srch-all" href={all} tabIndex={-1}>
               {labels.all}
             </Link>
           ) : (
-            <p className="srch-none">{labels.none}</p>
+            <p className="srch-none" role="status">
+              {labels.none}
+            </p>
           )}
         </div>
       )}
