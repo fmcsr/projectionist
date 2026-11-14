@@ -11,9 +11,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { alternates: { canonical: `/${locale}`, languages: { tr: '/tr', en: '/en' } } }
 }
 
-// Home: films.
-export default async function FilmsHome({ params }: Props) {
+// Home: films and series together, as on Apple TV.
+export default async function Home({ params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  return <HomeView kind="movie" locale={locale} />
+  return <HomeView kind="all" locale={locale} />
 }

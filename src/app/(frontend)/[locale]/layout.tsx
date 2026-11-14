@@ -6,9 +6,11 @@ import type { ReactNode } from 'react'
 import { Fab } from '@/components/Fab'
 import { Header } from '@/components/Header'
 import { HeaderScroll } from '@/components/HeaderScroll'
+import { Rail, TabBar } from '@/components/Nav'
 import { SampleSprite } from '@/components/SampleSprite'
+import { SearchDialog } from '@/components/SearchDialog'
 import { Toaster } from '@/components/Toaster'
-import { isLocale, locales } from '@/i18n/config'
+import { intlLocale, isLocale, locales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { catalog } from '@/lib/catalog'
 
@@ -39,11 +41,26 @@ export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const t = getDictionary(locale)
+  const nav = {
+    home: t.home,
+    homeNav: t.homeNav,
+    searchNav: t.searchNav,
+    films: t.films,
+    series: t.series,
+    diary: t.diary,
+    profile: t.profile,
+    soon: t.soon,
+    pagesSoon: t.pagesSoon,
+    language: t.language,
+    navLabel: t.navLabel,
+  }
+  const upper = (s: string) => s.toLocaleUpperCase(intlLocale(locale))
   return (
     <html lang={locale} className={`${archivo.variable} ${mono.variable}`}>
       <body>
         {catalog().name === 'sample' && <SampleSprite />}
         <Header locale={locale} t={t} />
+        <Rail locale={locale} t={nav} />
         <main>
           <div className="light" aria-hidden="true">
             <i className="l1" />
@@ -52,7 +69,12 @@ export default async function LocaleLayout({ children, params }: Props) {
           </div>
           {children}
         </main>
+        <TabBar locale={locale} t={nav} />
         <Fab label={t.logFab} soon={t.actionSoon} />
+        <SearchDialog
+          locale={locale}
+          labels={{ search: t.search, titles: upper(t.titlesFound), people: upper(t.peopleFound), all: t.allResults, none: t.noMatch, close: t.close }}
+        />
         <Toaster />
         <HeaderScroll />
       </body>

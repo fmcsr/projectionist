@@ -159,12 +159,12 @@ export const tmdbSource: CatalogSource = {
     const featuredIds = trending.filter((x) => x.backdrop_path && x.poster_path).slice(0, 5)
     const featured = (await Promise.all(featuredIds.map((x) => details(kind, String(x.id), locale)))).filter((x): x is TitleDetail => !!x)
     const genres = (await get<{ genres: { id: number; name: string }[] }>(`/genre/${kind}/list`, { language }, 24 * HOUR))?.genres ?? []
-    const top = ((await get<{ results: Item[] }>(`/${kind}/top_rated`, { language }, 24 * HOUR))?.results ?? []).slice(0, 5)
+    const top = ((await get<{ results: Item[] }>(`/${kind}/top_rated`, { language }, 24 * HOUR))?.results ?? []).slice(0, 10)
     const spotlight = await Promise.all(
       SPOT[kind].map(async (g) => ({
         id: String(g),
         name: genres.find((x) => x.id === g)?.name ?? String(g),
-        items: await list(`/discover/${kind}`, { with_genres: String(g), sort_by: 'popularity.desc', 'vote_count.gte': '200' }, locale, kind, 6),
+        items: await list(`/discover/${kind}`, { with_genres: String(g), sort_by: 'popularity.desc', 'vote_count.gte': '200' }, locale, kind, 10),
       })),
     )
     return {

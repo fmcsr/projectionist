@@ -7,7 +7,8 @@ import type { HomeData } from '@/lib/catalog/types'
 
 import { Card } from './Card'
 
-// Genre spotlight: switching genres does not reload the page; every genre's titles are loaded up front.
+// Genre spotlight: a shelf whose genre is picked with the chips above it. Switching genres does not reload the page;
+// every genre's titles are loaded up front.
 export function Spotlight({ groups, locale, label }: { groups: HomeData['spotlight']; locale: Locale; label: string }) {
   const [id, setId] = useState(groups[0]?.id)
   const group = groups.find((g) => g.id === id) ?? groups[0]
@@ -21,9 +22,9 @@ export function Spotlight({ groups, locale, label }: { groups: HomeData['spotlig
           </button>
         ))}
       </div>
-      <div className="grid3">
-        {group.items.slice(0, 3).map((t) => (
-          <Card key={t.key} t={t} locale={locale} />
+      <div className="row">
+        {group.items.map((t) => (
+          <Card key={`${t.kind}-${t.key}`} t={t} locale={locale} />
         ))}
       </div>
     </>

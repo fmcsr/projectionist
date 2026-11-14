@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: getDictionary(locale).series, alternates: { canonical: `/${locale}/series`, languages: { tr: '/tr/series', en: '/en/series' } } }
 }
 
-// The series tab of the home page.
+// Series: the home page's arrangement with series only.
 export default async function SeriesHome({ params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()

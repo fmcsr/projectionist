@@ -7,6 +7,8 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Next's development badge would sit on the rail or the tab bar in every corner; errors still open its overlay.
+  devIndicators: false,
   images: {
     localPatterns: [
       {

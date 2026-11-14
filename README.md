@@ -10,7 +10,7 @@ A Letterboxd rival for films and series: log, rate, review, list and follow. Wha
 
 English interface, sample catalog; the posters are our own drawings. To take them again: `npm run build`, `npx next start -p 3100`, then `npm run screenshots`.
 
-![Home: the rotating showcase with its selectable dots below, and this week's popular titles](docs/screenshots/home.png)
+![Home in Apple TV's arrangement: the rail on the left, the full-screen showcase with its dots, and the first shelf](docs/screenshots/home.png)
 
 ![Film page: Dune: Part Two. The page light and the buttons take on the film's colors](docs/screenshots/film.png)
 
@@ -36,9 +36,10 @@ Phase 1 (Setup):
 Phase 2 (Catalog):
 
 - [x] Two-source catalog: the full TMDB catalog when `TMDB_READ_TOKEN` is set, otherwise the prototype's sample catalog of 78 titles with our own poster drawings
-- [x] Home (S1): rotating showcase, popular, in cinemas / recently added, top rated, genre spotlight; films at `/en`, series at `/en/series`
+- [x] Apple TV's arrangement: a rail on the left that widens to show names (a tab bar at the bottom on phones) with search, home, films, series, diary and profile; the film page keeps its own layout
+- [x] Home (S1): a full-screen showcase with the poster beside the text, then shelves that run off the right edge: popular, a numbered top chart, in cinemas / recently added, genre spotlight. Films and series together at `/en`, films at `/en/films`, series at `/en/series`
 - [x] Film and series page (F1): the light shifts to the film's colors (with TMDB, the colors come from the poster); on phones the poster stays put while the content slides over it
-- [x] Search (finds Turkish titles without Turkish characters), person page, bilingual 404
+- [x] Search: a dialog with suggestions while typing, from the rail, the tab bar or the `/` key, and a full results page; it finds Turkish titles without Turkish characters. Person page, bilingual 404
 - [x] The Dune films, the Lord of the Rings and Hobbit trilogies, Obsession and Backrooms added to the sample catalog, each with its own poster drawing. Like every sample title they live in `docs/prototype.html`; search also matches their Turkish release titles
 - [ ] Testing with real TMDB data (waiting for an API key)
 
@@ -70,7 +71,7 @@ Environment variables live in `.env`; see `.env.example`.
 | `src/app/(frontend)/[locale]` | Site pages (`tr`, `en`) |
 | `src/app/(payload)` | Admin panel and API (Payload) |
 | `src/collections` | Content models: Titles, Facts, Users, Media |
-| `src/components` | Header, menu, reel logo, poster and card, showcase, search box |
+| `src/components` | Rail and tab bar, search dialog, header, reel logo, poster and card, showcase, search box |
 | `src/components/views` | Home and title page (films and series share the same views) |
 | `src/i18n` | Languages and interface text |
 | `src/lib/catalog` | Catalog: TMDB source, sample catalog, poster color extraction, theme |

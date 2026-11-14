@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { CSSProperties, ReactNode } from 'react'
 
 import { Row } from '@/components/Card'
 import { Edge } from '@/components/Edge'
@@ -6,117 +7,119 @@ import { Footer } from '@/components/Footer'
 import { Poster } from '@/components/Poster'
 import { Showcase, type Slide } from '@/components/Showcase'
 import { Spotlight } from '@/components/Spotlight'
-import { Today } from '@/components/Today'
 import { type Locale, intlLocale } from '@/i18n/config'
 import { type Dictionary, fill, getDictionary } from '@/i18n/dictionaries'
 import { catalog } from '@/lib/catalog'
 import { titleHref } from '@/lib/catalog/links'
-import type { Kind, TitleDetail } from '@/lib/catalog/types'
+import type { HomeData, Kind, TitleDetail, TitleSummary } from '@/lib/catalog/types'
 
 const metaText = (f: TitleDetail, t: Dictionary) =>
   [f.years, f.makers.length ? `${f.kind === 'tv' ? t.createdBy : t.directed} ${f.makers.map((m) => m.name).join(', ')}` : '', f.runtime ? `${f.runtime} ${t.min}` : '']
     .filter(Boolean)
     .join(' · ')
 
-// Home (S1): rotating showcase, popular, in cinemas or on the air, top rated, genre spotlight.
-// Films at /, series at /series, with the same layout.
-export async function HomeView({ kind, locale }: { kind: Kind; locale: Locale }) {
+// a, b, a, b, …, then whatever is left of the longer list.
+const interleave = <T,>(a: T[], b: T[]) =>
+  Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]])
+    .flat()
+    .filter((x): x is T => x !== undefined)
+
+// The top list as Apple TV's Top Chart: a large outlined number beside each poster.
+function Chart({ items, locale, score }: { items: HomeData['top']; locale: Locale; score: (v: number) => string }) {
+  return (
+    <div className="row chart">
+      {items.map(({ item, score: s }, i) => (
+        <Link
+          key={`${item.kind}-${item.key}`}
+          className="chart-i"
+          href={titleHref(locale, item)}
+          aria-label={`${i + 1}. ${item.title}${item.year ? ` (${item.year})` : ''}`}
+          style={item.accent ? ({ '--acc': item.accent } as CSSProperties) : undefined}
+        >
+          <span className="chart-n" aria-hidden="true">
+            {i + 1}
+          </span>
+          <Poster poster={item.poster} sizes="(max-width: 760px) 50vw, 230px" />
+          <span className="lab" aria-hidden="true">
+            <b>{item.label}</b>
+            <span>{[s != null ? `★ ${score(s)}` : '', item.year].filter(Boolean).join(' · ')}</span>
+          </span>
+        </Link>
+      ))}
+    </div>
+  )
+}
+
+// Home pages (S1) in Apple TV's arrangement: a full-screen showcase, then shelves that run off the right edge.
+// The home mixes films and series; the Films and Series pages show one kind each.
+export async function HomeView({ kind, locale }: { kind: Kind | 'all'; locale: Locale }) {
   const t = getDictionary(locale)
   const source = catalog()
-  const data = await source.home(kind, locale)
+  const [films, series] = await Promise.all([kind === 'tv' ? null : source.home('movie', locale), kind === 'movie' ? null : source.home('tv', locale)])
+  // The kind whose chart and genres the page shows: films on the home page.
+  const main = (films ?? series) as HomeData
   const upper = (s: string) => s.toLocaleUpperCase(intlLocale(locale))
   const score = (v: number) => v.toLocaleString(intlLocale(locale), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-  const slides: Slide[] = data.featured.map((f) => ({
-    id: f.key,
+
+  const featured = films && series ? interleave(films.featured.slice(0, 3), series.featured.slice(0, 2)) : main.featured
+  const slides: Slide[] = featured.map((f) => ({
+    id: `${f.kind}-${f.key}`,
     href: titleHref(locale, f),
     title: f.title,
     meta: metaText(f, t),
     overview: f.overview,
     teaser: f.factCount ? { n: upper(fill(t.nFacts, { n: f.factCount })), text: f.leadFact } : null,
     poster: f.poster,
+    backdrop: f.backdrop,
     glow: [f.theme.c1, f.theme.c2],
     accent: f.theme.sig,
   }))
-  const spotlight = data.spotlight.filter((g) => g.items.length > 0)
-  const empty = !slides.length && !data.popular.length && !data.fresh.items.length && !data.top.length
+
+  // The shelves, in order; each section head gets the next film-edge code.
+  const shelves: { key: string; title: string; small?: string; body: ReactNode }[] = []
+  const row = (key: string, title: string, items: TitleSummary[]) => {
+    if (items.length) shelves.push({ key, title, body: <Row items={items} locale={locale} /> })
+  }
+  if (films && series) {
+    row('popular-films', t.popularFilms, films.popular)
+    row('popular-series', t.popularSeries, series.popular)
+  } else row('popular', t.popular, main.popular)
+  if (main.top.length)
+    shelves.push({
+      key: 'top',
+      title: t.top,
+      small: upper(source.name === 'tmdb' ? t.topSubTmdb : t.topSubSample),
+      body: <Chart items={main.top} locale={locale} score={score} />,
+    })
+  // In cinemas and on the air with TMDB; recently added in the sample catalog, one row when both kinds share it.
+  if (films && series && films.fresh.label === series.fresh.label) row('fresh', t[films.fresh.label], interleave(films.fresh.items, series.fresh.items))
+  else for (const d of [films, series]) if (d) row(`fresh-${d.fresh.label}`, t[d.fresh.label], d.fresh.items)
+  const spotlight = main.spotlight.filter((g) => g.items.length > 0)
+  if (spotlight.length) shelves.push({ key: 'spotlight', title: t.spotlight, body: <Spotlight groups={spotlight} locale={locale} label={t.spotlight} /> })
 
   return (
     <div className="page">
-      <div className="wrap">
-        {/* The page's main heading, for screen readers and search engines; the tabs below show it visually. */}
-        <h1 className="vh">{kind === 'movie' ? t.films : t.series}</h1>
-        <div className="top">
-          <Today locale={locale} />
-          <nav className="tabs glass" aria-label={`${t.films} / ${t.series}`}>
-            <Link href={`/${locale}`} aria-current={kind === 'movie' ? 'page' : undefined}>
-              {t.films}
-            </Link>
-            <Link href={`/${locale}/series`} aria-current={kind === 'tv' ? 'page' : undefined}>
-              {t.series}
-            </Link>
-          </nav>
-        </div>
-        {empty && (
+      {/* The page's main heading, for screen readers and search engines; the rail shows where you are. */}
+      <h1 className="vh">{kind === 'tv' ? t.series : kind === 'movie' ? t.films : t.homeNav}</h1>
+      {slides.length > 0 && (
+        <Showcase slides={slides} locale={locale} labels={{ featured: t.featured, kicker: upper(t.featured), log: t.log, watchlist: t.watchlist, soon: t.actionSoon }} />
+      )}
+      <div className={`home${slides.length ? '' : ' no-hero'}`}>
+        {!slides.length && !shelves.length && (
           <div className="notice">
             <p>{t.catalogError}</p>
           </div>
         )}
-        {slides.length > 0 && (
-          <Showcase slides={slides} labels={{ featured: t.featured, kicker: upper(t.featured), log: t.log, watchlist: t.watchlist, soon: t.actionSoon }} />
-        )}
-        {data.popular.length > 0 && (
-          <section className="sec">
-            <Edge n={31} />
+        {shelves.map((s, i) => (
+          <section key={s.key} className="sec">
+            <Edge n={31 + 2 * i} />
             <div className="sh">
-              <h2>{t.popular}</h2>
+              <h2>{s.title}</h2>
+              {s.small && <small>{s.small}</small>}
             </div>
-            <Row items={data.popular} locale={locale} />
+            {s.body}
           </section>
-        )}
-        {data.fresh.items.length > 0 && (
-          <section className="sec">
-            <Edge n={33} />
-            <div className="sh">
-              <h2>{t[data.fresh.label]}</h2>
-            </div>
-            <Row items={data.fresh.items} locale={locale} />
-          </section>
-        )}
-        <div className="cols">
-          {data.top.length > 0 && (
-            <section className="sec">
-              <Edge n={35} />
-              <div className="sh">
-                <h2>{t.top}</h2>
-                <small>{upper(source.name === 'tmdb' ? t.topSubTmdb : t.topSubSample)}</small>
-              </div>
-              <ol className="rank">
-                {data.top.map(({ item, score: s }, i) => (
-                  <li key={item.key}>
-                    <Link href={titleHref(locale, item)}>
-                      <span className="n">{i + 1}</span>
-                      <Poster poster={item.poster} sizes="46px" />
-                      <span className="t">
-                        <b>{item.title}</b>
-                        <span>{item.year}</span>
-                      </span>
-                      {s != null && <span className="s">★ {score(s)}</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-          {spotlight.length > 0 && (
-            <section className="sec">
-              <Edge n={37} />
-              <div className="sh">
-                <h2>{t.spotlight}</h2>
-              </div>
-              <Spotlight groups={spotlight} locale={locale} label={t.spotlight} />
-            </section>
-          )}
-        </div>
+        ))}
         <Footer t={t} sample={source.name === 'sample'} />
       </div>
     </div>

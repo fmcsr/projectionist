@@ -141,13 +141,13 @@ export const sampleSource: CatalogSource = {
       featured: (data.featured as Record<Kind, string[]>)[kind].map((id) => detail(get(id), locale)),
       popular: POPULAR[kind].map((id) => summary(get(id))),
       fresh: { label: 'added', items: added.map(([id]) => summary(get(id))) },
-      top: (data.top as Record<Kind, string[]>)[kind].slice(0, 5).map((id) => ({ item: summary(get(id)), score: null })),
+      top: (data.top as Record<Kind, string[]>)[kind].slice(0, 10).map((id) => ({ item: summary(get(id)), score: null })),
       spotlight: SPOT[kind].map((g) => ({
         id: slugify(g),
         name: genreName(g, locale),
         items: TITLES.filter((x) => x.kind === kind && x.g.includes(g))
           .sort((a, b) => rank(a) - rank(b))
-          .slice(0, 6)
+          .slice(0, 10)
           .map(summary),
       })),
     }
