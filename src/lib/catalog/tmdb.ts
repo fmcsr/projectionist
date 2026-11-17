@@ -139,6 +139,11 @@ async function details(kind: Kind, id: string, locale: Locale): Promise<TitleDet
     similar: (d.recommendations?.results ?? []).slice(0, 12).map((x) => summary(x, locale, kind)),
     factCount: 0,
     leadFact: null,
+    // Members' ratings, reviews and facts are ours, not TMDB's: they arrive with accounts and the facts archive.
+    stats: null,
+    reviews: [],
+    book: null,
+    lists: [],
   }
 }
 
@@ -170,6 +175,7 @@ export const tmdbSource: CatalogSource = {
     return {
       featured,
       popular: trending.filter((x) => x.poster_path).slice(0, 12).map((x) => summary(x, locale, kind)),
+      friends: [],
       fresh:
         kind === 'movie'
           ? { label: 'nowPlaying', items: await list('/movie/now_playing', locale === 'tr' ? { region: 'TR' } : {}, locale, kind) }
@@ -208,5 +214,19 @@ export const tmdbSource: CatalogSource = {
       .slice(0, 24)
       .map((x) => summary(x, locale, 'movie'))
     return { key: `${p.id}-${slugify(p.name)}`, name: p.name, image: img(p.profile_path, 'w342'), bio: p.biography, known }
+  },
+  // With the real catalog a first visit starts with an empty diary.
+  async seed() {
+    return { profile: null, films: {}, diary: [], favs: [], lists: [] }
+  },
+  async cutNames() {
+    return {}
+  },
+  // Members' lists arrive with accounts.
+  async lists() {
+    return []
+  },
+  async list() {
+    return null
   },
 }

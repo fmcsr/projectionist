@@ -6,12 +6,15 @@ import type { ReactNode } from 'react'
 import { Fab } from '@/components/Fab'
 import { Header } from '@/components/Header'
 import { HeaderScroll } from '@/components/HeaderScroll'
+import { LogDialog } from '@/components/LogDialog'
+import { MeInit } from '@/components/MeInit'
 import { Rail, TabBar } from '@/components/Nav'
 import { SampleSprite } from '@/components/SampleSprite'
 import { SearchDialog } from '@/components/SearchDialog'
 import { Toaster } from '@/components/Toaster'
 import { intlLocale, isLocale, locales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { labelsFor } from '@/i18n/labels'
 import { catalog } from '@/lib/catalog'
 
 import '../globals.css'
@@ -48,20 +51,21 @@ export default async function LocaleLayout({ children, params }: Props) {
     films: t.films,
     series: t.series,
     diary: t.diary,
+    lists: t.listsNav,
     profile: t.profile,
-    soon: t.soon,
-    pagesSoon: t.pagesSoon,
     language: t.language,
     navLabel: t.navLabel,
+    back: t.back,
   }
   const upper = (s: string) => s.toLocaleUpperCase(intlLocale(locale))
   return (
-    <html lang={locale} className={`${archivo.variable} ${mono.variable}`}>
+    // data-catalog: your diary is kept per catalog in this browser (src/lib/me.ts).
+    <html lang={locale} className={`${archivo.variable} ${mono.variable}`} data-catalog={catalog().name}>
       <body>
         {catalog().name === 'sample' && <SampleSprite />}
         <Header locale={locale} t={t} />
         <Rail locale={locale} t={nav} />
-        <main>
+        <main id="main" tabIndex={-1}>
           <div className="light" aria-hidden="true">
             <i className="l1" />
             <i className="l2" />
@@ -70,13 +74,15 @@ export default async function LocaleLayout({ children, params }: Props) {
           {children}
         </main>
         <TabBar locale={locale} t={nav} />
-        <Fab label={t.logFab} soon={t.actionSoon} />
+        <Fab label={t.logFab} />
+        <LogDialog locale={locale} labels={labelsFor(t, 'log')} />
         <SearchDialog
           locale={locale}
           labels={{ search: t.search, titles: upper(t.titlesFound), people: upper(t.peopleFound), all: t.allResults, none: t.noMatch, close: t.close }}
         />
         <Toaster />
         <HeaderScroll />
+        <MeInit locale={locale} />
       </body>
     </html>
   )

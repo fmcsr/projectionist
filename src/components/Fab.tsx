@@ -1,12 +1,12 @@
 'use client'
 
 import { Icon } from './Icon'
-import { toast } from './Toaster'
+import { openLog } from './LogDialog'
 
-// Floating log button. The log dialog arrives in phase three; until then it says when.
-export function Fab({ label, soon }: { label: string; soon: string }) {
+// Floating log button: opens the log dialog at its search step.
+export function Fab({ label }: { label: string }) {
   return (
-    <button className="fab" type="button" aria-label={label} onClick={() => toast(soon)}>
+    <button className="fab" type="button" aria-label={label} onClick={() => openLog()}>
       <Icon name="plus" />
     </button>
   )

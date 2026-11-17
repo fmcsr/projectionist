@@ -18,6 +18,18 @@ const jawsStart = 'const JAWS_DETAILS = '
 const jawsLiteral = between(jawsStart, '\n  };').slice(jawsStart.length, -1)
 const JAWS_DETAILS = new Function(`return ${jawsLiteral}`)()
 
+// A JavaScript value written in the prototype, from "const NAME = " up to its closing ";".
+const literal = (start, end = ';\n') => new Function(`return ${between(start, end).slice(start.length, -end.length)}`)()
+const MEMBERS = literal('const MEMBERS = ')
+const REVIEWS = literal('const REVIEWS = ')
+const REVIEW_EN = literal('const REVIEW_EN = ')
+const FEED = literal('const FEED = ')
+const DIARY_EN = literal('const DIARY_EN = ')
+const BIO = literal('const BIO = ')
+const BASE_WATCHED = literal('const BASE_WATCHED = ')
+const EARLIER = literal('const EARLIER = ')
+const SEED = literal('const SEED = () => (', ');\n')
+
 // Lists from the prototype (sample data).
 const POPULAR = {
   movie: ['bladerunner', 'parasite', 'jaws', 'eskiya', 'interstellar', 'shining', 'babam', 'alien', 'getout', 'kisuykusu'],
@@ -36,6 +48,20 @@ const data = {
   top: { movie: DATA.top.film, tv: DATA.top.dizi },
   added: DATA.added,
   popular: POPULAR,
+  // Fictional members, their reviews and what friends watched (sample data).
+  community: {
+    members: MEMBERS,
+    reviews: REVIEWS.map((r) => ({ ...r, text: { tr: r.text, en: REVIEW_EN[r.id] ?? r.text } })),
+    feed: { movie: FEED.film, tv: FEED.dizi },
+  },
+  // The sample member whose profile and diary a first visit starts with (the prototype's Deniz).
+  me: {
+    profile: { member: 'deniz', name: 'Deniz Arslan', handle: 'deniz', city: { tr: 'İstanbul', en: 'Istanbul' }, bio: BIO, watched: BASE_WATCHED, thisYear: 98, lists: 7, following: 6, followers: 128 },
+    films: SEED.films,
+    diary: SEED.diary.map((d) => (d.text ? { ...d, text: { tr: d.text, en: DIARY_EN[d.id] ?? d.text } } : d)),
+    favs: SEED.favs,
+    earlier: EARLIER,
+  },
 }
 
 const defs = between('<svg class="defs"', '</svg>')

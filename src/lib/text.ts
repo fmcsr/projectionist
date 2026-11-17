@@ -29,3 +29,6 @@ export function matches(name: string, query: string) {
 
 // Long titles shrink in large headings; short ones stay full size (the --tl factor in CSS).
 export const titleScale = (s: string) => (s.length > 40 ? 0.58 : s.length > 26 ? 0.7 : s.length > 16 ? 0.84 : 1)
+
+// A rating as stars, "★★★★½"; empty when there is none.
+export const starsText = (v: number | null | undefined) => (v ? '★'.repeat(Math.floor(v)) + (v % 1 ? '½' : '') : '')

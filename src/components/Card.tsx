@@ -9,12 +9,12 @@ import { Poster } from './Poster'
 
 // Poster card: the poster with a mono label under it (A3). On hover the label lights up in the film's color.
 // The title as written goes in aria-label, so screen readers do not spell out the uppercase label.
-export function Card({ t, locale, extra }: { t: TitleSummary; locale: Locale; extra?: ReactNode }) {
+export function Card({ t, locale, extra, note }: { t: TitleSummary; locale: Locale; extra?: ReactNode; note?: string }) {
   return (
     <Link
       className="card"
       href={titleHref(locale, t)}
-      aria-label={t.year ? `${t.title} (${t.year})` : t.title}
+      aria-label={[t.year ? `${t.title} (${t.year})` : t.title, note].filter(Boolean).join(' · ')}
       style={t.accent ? ({ '--acc': t.accent } as CSSProperties) : undefined}
     >
       <Poster poster={t.poster} />

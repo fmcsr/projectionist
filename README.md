@@ -12,7 +12,15 @@ English interface, sample catalog; the posters are our own drawings. To take the
 
 ![Home in Apple TV's arrangement: the rail on the left, the full-screen showcase with its dots, and the first shelf](docs/screenshots/home.png)
 
-![Film page: Dune: Part Two. The page light and the buttons take on the film's colors](docs/screenshots/film.png)
+![Film page: Blade Runner. Your actions (log, half-star rating, like, watchlist) beside the members' ratings; the page light and the buttons take on the film's colors](docs/screenshots/film.png)
+
+![Facts on the film page: pick the cut you watch, see each fact on the runtime, react to it or share it](docs/screenshots/facts.png)
+
+![Diary: the log book by month, with the time, the cut you watched, your rating and notes](docs/screenshots/diary.png)
+
+![Profile: your numbers and your archive as a shelf of film reels](docs/screenshots/profile.png)
+
+![Lists: yours, ready to start a new one, and the members' most liked](docs/screenshots/lists.png)
 
 ![Director page: Peter Jackson's Middle-earth films](docs/screenshots/director.png)
 
@@ -41,7 +49,29 @@ Phase 2 (Catalog):
 - [x] Film and series page (F1): the light shifts to the film's colors (with TMDB, the colors come from the poster); on phones the poster stays put while the content slides over it
 - [x] Search: a dialog with suggestions while typing, from the rail, the tab bar or the `/` key, and a full results page; it finds Turkish titles without Turkish characters. Person page, bilingual 404
 - [x] The Dune films, the Lord of the Rings and Hobbit trilogies, Obsession and Backrooms added to the sample catalog, each with its own poster drawing. Like every sample title they live in `docs/prototype.html`; search also matches their Turkish release titles
+- [x] A compact rail: a language item opens a small card with Turkish and English; title, person and search pages have a back button
 - [ ] Testing with real TMDB data (waiting for an API key)
+
+Phase 3 (Accounts and diary), started ahead of accounts. Until sign-in arrives, what you log stays in this browser:
+
+- [x] Title page in Letterboxd's arrangement: add to diary, half-star rating (removable), watched, like and watchlist marks; the members' average, half-star histogram and counts
+- [x] Reviews: a box on the title page to write yours, your reviews first with an edit button, a spoiler mark, likes on the members' reviews; spoilers stay blurred until shown
+- [x] Log dialog from the title page, the showcase or the + button: find the title, then date, the cut you watched, rating, like, rewatch and review. The same dialog edits or deletes an entry
+- [x] Diary in three views: a log book by month, a table and a calendar; each line has an edit button
+- [x] Profile: your numbers, the archive as a shelf of film reels, four favorites you pick and edit in place, the films you liked (latest first) and your watchlist; "Up next" on the home pages comes from your watchlist
+- [x] "New from friends" on the home pages (sample members)
+- [ ] Sign-up and sign-in; your diary saved to the database
+
+Phase 4 (Social), lists started ahead of accounts:
+
+- [x] Lists, as on Letterboxd: create a list (ranked or not, with a note), add a title from its page ("Add to list" shows how many of your lists hold it) or from search, reorder, remove, rename, delete; the lists page, a page per list, your lists on the profile
+- [x] The members' lists (sample): popular lists on the home and lists pages, lists that hold a title on its page, likes on lists
+- [ ] Follows, activity feed, comments on reviews, Letterboxd import
+
+Phase 5 (Facts), the film page part ahead of the editor workflow:
+
+- [x] Facts section: pick the cut you watch, every fact on the runtime with a jump to it, how a fact differs in each cut, sources, "new to me" / "I knew it", and a story card to share (sample facts for Jaws and Blade Runner)
+- [ ] Facts from the admin panel; downloading the story card
 
 ## Running
 
@@ -71,10 +101,12 @@ Environment variables live in `.env`; see `.env.example`.
 | `src/app/(frontend)/[locale]` | Site pages (`tr`, `en`) |
 | `src/app/(payload)` | Admin panel and API (Payload) |
 | `src/collections` | Content models: Titles, Facts, Users, Media |
-| `src/components` | Rail and tab bar, search dialog, header, reel logo, poster and card, showcase, search box |
-| `src/components/views` | Home and title page (films and series share the same views) |
-| `src/i18n` | Languages and interface text |
+| `src/components` | Rail and tab bar, search and log dialogs, header, reel logo, poster and card, showcase, rating stars, title actions, reviews, facts |
+| `src/components/views` | Home, title page (films and series share the same views), diary and profile |
+| `src/i18n` | Languages, interface text, and the text each interactive part receives (`labels.ts`) |
 | `src/lib/catalog` | Catalog: TMDB source, sample catalog, poster color extraction, theme |
+| `src/lib/me.ts` | Your diary, ratings, likes, watchlist, favorites and lists, kept in this browser until accounts arrive |
+| `src/lib/catalog/sample/lists.ts` | The sample members' lists and the sample member's own (site-only sample data, not in the prototype) |
 | `scripts/extract-sample.mjs` | Extracts the sample catalog and poster drawings from `docs/prototype.html` |
 | `scripts/screenshots.mjs` | Takes the English screenshots in this README into `docs/screenshots` (uses the installed Chrome) |
 | `supabase/migrations` | Database changes, applied to Supabase with `supabase db push` |
@@ -87,3 +119,8 @@ Environment variables live in `.env`; see `.env.example`.
 - **URLs:** TMDB titles use the form `/en/film/78-blade-runner`; the number is enough, and a wrong or missing name redirects to the correct URL.
 - **Database certificate:** Supabase uses its own certificate authority. The connection is verified against the Supabase root certificates in `src/lib/supabase-ca.ts`; verification is never turned off.
 - **dynamicParams:** Do not set `dynamicParams = false` in `[locale]/layout.tsx`. Next applies it to the child pages too, and every film URL would return 404.
+- **Your diary before accounts:** `src/lib/me.ts` keeps your log, ratings, likes, watchlist, favorites, lists and fact reactions in the browser's local storage, one store per catalog (`pj-me-v1-sample`, `pj-me-v1-tmdb`), so sample and TMDB titles never mix. A first visit loads its starting diary from `/[locale]/me/seed`: the sample member Deniz's in the sample catalog, an empty one with TMDB. If that request fails, the next visit asks again. Whatever you did before it arrived stays on top of it. Clearing the site's data starts over.
+- **Title keys:** your diary keys TMDB titles by their number only (`movie:496243`), because the slug in a TMDB URL follows the page's language.
+- **Your lists' pages:** `/[locale]/lists/[id]` first looks for a member's list; any other id is looked up in your browser, so a list you made opens only where you made it until accounts arrive.
+- **Supabase pauses idle projects:** On the free plan a project with no activity for a week is paused. The admin panel then fails with "There was an error initializing Payload" (the log says `tenant/user ... not found`); the site itself keeps working, since it does not use the database yet. Restore the project from the Supabase dashboard; a paid plan does not pause.
+- **Sample numbers:** In the sample catalog the members, their reviews, ratings and counts are made up; the counts are drawn from each title's id, so they stay the same on every visit. With TMDB the title page shows TMDB's rating until members' ratings arrive.

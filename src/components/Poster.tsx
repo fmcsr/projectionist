@@ -15,8 +15,9 @@ const paletteStyle = (p: Palette) =>
     '--ttl': p.title ?? p.accent,
   }) as CSSProperties
 
-// Poster: the unmodified TMDB image, or our own drawing in the sample catalog.
-export function Poster({ poster, sizes, preload }: { poster: PosterData | null; sizes?: string; preload?: boolean }) {
+// Poster: the unmodified TMDB image, or our own drawing in the sample catalog. On a story card our drawing takes a
+// screen-print finish (silk): grain, a halftone at the bottom and an offset title.
+export function Poster({ poster, sizes, preload, silk }: { poster: PosterData | null; sizes?: string; preload?: boolean; silk?: boolean }) {
   if (!poster) return <div className="poster" aria-hidden="true" />
   if (poster.type === 'image')
     return (
@@ -41,10 +42,11 @@ export function Poster({ poster, sizes, preload }: { poster: PosterData | null; 
         <p className="mp-billing">ROY SCHEIDER · ROBERT SHAW · RICHARD DREYFUSS</p>
       </div>
     )
+  const art = <use href={`#art-${d.art}`} width="200" height="300" />
   return (
-    <div className="poster" style={paletteStyle(d.palette)} aria-hidden="true">
+    <div className={silk ? 'poster is-silk' : 'poster'} style={paletteStyle(d.palette)} aria-hidden="true">
       <svg className="pz-art" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">
-        <use href={`#art-${d.art}`} width="200" height="300" />
+        {silk ? <g filter="url(#silk)">{art}</g> : art}
       </svg>
       <div className="pz-band">
         <span className={`pz-title${d.wide ? ' is-wide' : ''}`} style={{ '--fs': d.titleSize } as CSSProperties}>
@@ -53,6 +55,12 @@ export function Poster({ poster, sizes, preload }: { poster: PosterData | null; 
         <span className="pz-sub">{d.sub}</span>
       </div>
       <span className="pz-bill">{d.bill}</span>
+      {silk && (
+        <>
+          <i className="fx-a" />
+          <i className="fx-b" />
+        </>
+      )}
     </div>
   )
 }

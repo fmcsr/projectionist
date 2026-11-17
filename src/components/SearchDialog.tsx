@@ -9,6 +9,7 @@ import { personHref, titleHref } from '@/lib/catalog/links'
 import type { SearchResult } from '@/lib/catalog/types'
 
 import { Icon } from './Icon'
+import { returnFocus, useEscape, useInertBackground } from './Modal'
 import { Poster } from './Poster'
 
 type Labels = { search: string; titles: string; people: string; all: string; none: string; close: string }
@@ -29,6 +30,8 @@ export function SearchDialog({ locale, labels }: { locale: Locale; labels: Label
   const [page, setPage] = useState(pathname)
   const input = useRef<HTMLInputElement>(null)
   const closer = useRef<HTMLButtonElement>(null)
+  const overlay = useRef<HTMLDivElement>(null)
+  const wasOpen = useRef(false)
   const opener = useRef<HTMLElement | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const request = useRef<AbortController>(undefined)
@@ -50,6 +53,8 @@ export function SearchDialog({ locale, labels }: { locale: Locale; labels: Label
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
       if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return
+      // Not over another dialog (log, story card).
+      if (document.querySelector('[aria-modal="true"]')) return
       e.preventDefault()
       show()
     }
@@ -60,8 +65,25 @@ export function SearchDialog({ locale, labels }: { locale: Locale; labels: Label
       document.removeEventListener('keydown', onKey)
     }
   }, [pathname, searchPage])
+  const close = () => {
+    clearTimeout(timer.current)
+    request.current?.abort()
+    setOpen(false)
+    setValue('')
+    setFound(null)
+    setActive(-1)
+  }
+  useInertBackground(overlay, open)
+  useEscape(close, open)
+  // Opening focuses the box; closing gives focus back to what opened the dialog, once the page is no longer inert.
   useEffect(() => {
-    if (open) input.current?.focus()
+    if (open) {
+      wasOpen.current = true
+      input.current?.focus()
+    } else if (wasOpen.current) {
+      wasOpen.current = false
+      returnFocus(opener.current)
+    }
   }, [open])
   useEffect(
     () => () => {
@@ -78,15 +100,6 @@ export function SearchDialog({ locale, labels }: { locale: Locale; labels: Label
   const all = `${searchPage}?q=${encodeURIComponent(query)}`
   const listed = query.length > 0 && result !== null
 
-  const close = () => {
-    clearTimeout(timer.current)
-    request.current?.abort()
-    setOpen(false)
-    setValue('')
-    setFound(null)
-    setActive(-1)
-    opener.current?.focus()
-  }
   // Suggestions load when typing pauses; a new request cancels the previous one.
   const suggest = (q: string) => {
     clearTimeout(timer.current)
@@ -108,17 +121,15 @@ export function SearchDialog({ locale, labels }: { locale: Locale; labels: Label
   }
 
   return (
-    <div className="ov" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+    <div ref={overlay} className="ov" onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div
         className="panel"
         role="dialog"
         aria-modal="true"
         aria-label={labels.search}
+        tabIndex={-1}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            e.preventDefault()
-            close()
-          } else if (e.key === 'Tab') {
+          if (e.key === 'Tab') {
             // Focus stays in the dialog: the box and the close button.
             e.preventDefault()
             ;(document.activeElement === input.current ? closer.current : input.current)?.focus()

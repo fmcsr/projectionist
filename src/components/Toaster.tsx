@@ -26,12 +26,3 @@ export function Toaster() {
     </div>
   )
 }
-
-// Button for a feature that is not built yet: pressing it says when it arrives.
-export function SoonButton({ className, message, children }: { className: string; message: string; children: React.ReactNode }) {
-  return (
-    <button className={className} type="button" onClick={() => toast(message)}>
-      {children}
-    </button>
-  )
-}

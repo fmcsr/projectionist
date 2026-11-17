@@ -13,9 +13,14 @@ const out = fileURLToPath(new URL('../docs/screenshots/', import.meta.url))
 const desktop = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }
 const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
 
+// The diary and profile start from the sample member's, so they show a full shelf and log book.
 const shots = [
   { name: 'home', path: '/en', ...desktop },
-  { name: 'film', path: '/en/film/dune2', ...desktop },
+  { name: 'film', path: '/en/film/bladerunner', ...desktop },
+  { name: 'facts', path: '/en/film/bladerunner#facts', ...desktop },
+  { name: 'diary', path: '/en/diary', ...desktop },
+  { name: 'profile', path: '/en/profile', ...desktop },
+  { name: 'lists', path: '/en/lists', ...desktop },
   { name: 'director', path: '/en/person/peter-jackson', ...desktop },
   { name: 'phone-home', path: '/en', ...phone },
   { name: 'phone-film', path: '/en/film/lotr3', ...phone },

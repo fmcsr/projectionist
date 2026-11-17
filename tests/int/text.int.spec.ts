@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { fold, matches, slugify, titleScale, upperEn, upperTr } from '@/lib/text'
+import { knewText } from '@/i18n/dictionaries'
+import { fold, matches, slugify, starsText, titleScale, upperEn, upperTr } from '@/lib/text'
 
 describe('text helpers', () => {
   it('uppercases by the language of the text', () => {
@@ -30,5 +31,22 @@ describe('text helpers', () => {
   it('shrinks long titles in large headings', () => {
     expect(titleScale('Dune')).toBe(1)
     expect(titleScale('The Lord of the Rings: The Fellowship of the Ring')).toBeLessThan(0.7)
+  })
+
+  it('writes ratings as stars', () => {
+    expect(starsText(4.5)).toBe('★★★★½')
+    expect(starsText(5)).toBe('★★★★★')
+    expect(starsText(0.5)).toBe('½')
+    expect(starsText(null)).toBe('')
+  })
+
+  it('reads percentages with the Turkish possessive suffix', () => {
+    expect(knewText(46, 'tr')).toBe("%46'sı biliyordu")
+    expect(knewText(14, 'tr')).toBe("%14'ü biliyordu")
+    expect(knewText(21, 'tr')).toBe("%21'i biliyordu")
+    expect(knewText(9, 'tr')).toBe("%9'u biliyordu")
+    expect(knewText(60, 'tr')).toBe("%60'ı biliyordu")
+    expect(knewText(100, 'tr')).toBe("%100'ü biliyordu")
+    expect(knewText(46, 'en')).toBe('46% knew this')
   })
 })

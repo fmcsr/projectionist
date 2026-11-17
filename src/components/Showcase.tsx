@@ -5,13 +5,15 @@ import Link from 'next/link'
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 
 import type { Locale } from '@/i18n/config'
-import type { Poster as PosterData, TitleDetail } from '@/lib/catalog/types'
+import { refOf } from '@/lib/catalog/snap'
+import type { Cut, Poster as PosterData, Snap, TitleDetail } from '@/lib/catalog/types'
+import { toggleWatchlist, useMe } from '@/lib/me'
 import { titleScale } from '@/lib/text'
 
 import { Icon } from './Icon'
+import { openLog } from './LogDialog'
 import { Poster } from './Poster'
 import { Today } from './Today'
-import { toast } from './Toaster'
 
 export type Slide = {
   id: string
@@ -24,9 +26,11 @@ export type Slide = {
   backdrop: TitleDetail['backdrop']
   glow: [string, string]
   accent: string
+  snap: Snap
+  cuts: Cut[]
 }
 
-type Labels = { featured: string; kicker: string; log: string; watchlist: string; soon: string }
+type Labels = { featured: string; kicker: string; log: string; watchlist: string; inWatchlist: string }
 
 // The title's picture behind the showcase: the TMDB backdrop, or our own drawing in the sample catalog. Jaws has no
 // drawing of its own, so its poster's shark rises from the deep on the right, under the swimmer.
@@ -60,10 +64,11 @@ const backdropColor = (b: Slide['backdrop']) =>
 export function Showcase({ slides, labels, locale }: { slides: Slide[]; labels: Labels; locale: Locale }) {
   const [i, setI] = useState(0)
   const hold = useRef(false)
+  const me = useMe()
   useEffect(() => {
     if (slides.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timer = setInterval(() => {
-      if (!hold.current && !document.hidden) setI((v) => (v + 1) % slides.length)
+      if (!hold.current && !document.hidden && !document.querySelector('[aria-modal="true"]')) setI((v) => (v + 1) % slides.length)
     }, 8000)
     return () => clearInterval(timer)
   }, [slides.length])
@@ -116,13 +121,13 @@ export function Showcase({ slides, labels, locale }: { slides: Slide[]; labels: 
                   </span>
                 )}
                 <div className="acts">
-                  <button className="btn" type="button" onClick={() => toast(labels.soon)}>
+                  <button className="btn" type="button" onClick={() => openLog({ snap: s.snap, cuts: s.cuts })}>
                     <Icon name="plus" />
                     {labels.log}
                   </button>
-                  <button className="btn ghost" type="button" onClick={() => toast(labels.soon)}>
+                  <button className="btn ghost" type="button" aria-pressed={!!me.films[refOf(s.snap)]?.wl} onClick={() => toggleWatchlist(s.snap)}>
                     <Icon name="clock" />
-                    {labels.watchlist}
+                    {me.films[refOf(s.snap)]?.wl ? labels.inWatchlist : labels.watchlist}
                   </button>
                 </div>
               </div>
