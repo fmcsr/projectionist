@@ -87,6 +87,13 @@ Phase 5 (Facts), the film page part ahead of the editor workflow:
 - [x] Watch-along: the phone as a second screen while the film plays (`/en/film/jaws/watch`). Press Start with the film and each fact appears as its moment comes, in the cut you watch; facts still ahead stay hidden, the next one shows only its time. The clock is kept as the moment it was started, so it keeps time while the phone sleeps or the page reloads; ±10 seconds and ±1 minute fix a drift, and on a keyboard Space and the arrow keys do the same. The screen stays awake while it runs, "Dark room" dims it, Android phones can buzz with each fact, and the end of the film offers the diary
 - [ ] Facts from the admin panel; downloading the story card
 
+Phase 6 (iPhone app), started: a native SwiftUI app in `ios/`, written for iOS 27 with Liquid Glass. Details under [iPhone app](#iphone-app).
+
+- [x] Home, title page with facts, watch-along, log sheet, diary, lists, profile and search, in Turkish and English, on the sample catalog with the site's poster drawings
+- [x] Watch-along with a Live Activity on the Lock Screen and in the Dynamic Island, a notification for each fact while the phone is locked, and pause / ±10 seconds buttons on the Lock Screen
+- [x] Siri, Shortcuts and Spotlight: open a title, log it, start its watch-along
+- [ ] Accounts and sync with the site; the TMDB catalog in the app
+
 ## Running
 
 ```bash
@@ -108,10 +115,53 @@ Environment variables live in `.env`; see `.env.example`.
 | `SUPABASE_SECRET_KEY` | Secret key used only on the server; it never reaches the browser. |
 | `TMDB_READ_TOKEN` | TMDB "API Read Access Token" (themoviedb.org → Settings → API). |
 
+## iPhone app
+
+<p>
+  <img src="docs/screenshots/ios-home.jpg" width="200" alt="App home: the featured showcase with Jaws, the Films and Series switch in a glass toolbar, the tab bar with the prominent log button">
+  <img src="docs/screenshots/ios-title.jpg" width="200" alt="Blade Runner's page in the film's orange: glass Watched, Like and Watchlist buttons, your rating, Log and Watch-along">
+  <img src="docs/screenshots/ios-facts.jpg" width="200" alt="Facts: the cut picker in glass capsules, the runtime as a strip of film with a mark for each fact, the first fact card">
+</p>
+<p>
+  <img src="docs/screenshots/ios-watch.jpg" width="200" alt="Watch-along: the film's clock, the runtime with a mark for each fact, glass controls, the fact that has just arrived">
+  <img src="docs/screenshots/ios-lock.jpg" width="200" alt="Lock Screen: the watch-along Live Activity with the latest fact and controls, and a fact arriving as a notification">
+  <img src="docs/screenshots/ios-search.jpg" width="200" alt="Search: genre shelves, the search field folded into a glass button, and the confirmation after logging a title">
+</p>
+
+A native SwiftUI app for iOS 27 and later (iPhone and iPad), in `ios/`. It runs on the sample catalog for now, with the same rules as the site: the same titles, facts, numbers and lists, and Deniz's diary on first launch. What you log stays on the device (SwiftData) until accounts arrive.
+
+What it uses from iOS 26 and 27:
+
+- **Liquid Glass:** the system bars, `glassEffect` on custom controls, `GlassEffectContainer` with `glassEffectID` so watch-along's play button grows the nudge buttons out of its glass and the chosen cut's tint flows between capsules, `.glass` and `.glassProminent` buttons, and an Icon Composer app icon (`AppIcon.icon`)
+- **Tabs:** `Tab(role: .prominent)` for logging and `Tab(role: .search)` for search; the tab bar shrinks on scroll (`tabBarMinimizeBehavior`), and a watch-along in progress rides above it as its bottom accessory. On iPad the tab bar becomes a sidebar that also holds the lists
+- **Toolbars and navigation:** `toolbarMinimizationBehavior` on title pages, `topBarPinnedTrailing` for sharing, `visibilityPriority`, `ToolbarOverflowMenu`, zoom transitions from a card to its page through `AnyNavigationTransition`
+- **Lists:** `reorderable()` and `reorderContainer(for:)` to reorder your lists' titles
+- **Sheets:** `dismissalConfirmationDialog` asks before leaving a log with changes; the `.bordered` text field style for reviews
+- **Foldable iPhone (iOS 27.1):** watch-along splits with `ArrangementView` when the phone opens or stands half open on the table (`onHingeChange`); this layout has not been checked on an iPhone Duo simulator yet
+- **Live Activities and App Intents:** the watch-along clock runs on the Lock Screen and in the Dynamic Island by itself; buttons there are `LiveActivityIntent`s; titles are App Entities indexed in Spotlight
+
+Open `ios/Projectionist.xcodeproj` in Xcode 27 and run the Projectionist scheme on an iOS 27 simulator, or build from the command line:
+
+```bash
+xcodebuild -project ios/Projectionist.xcodeproj -scheme Projectionist -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build
+```
+
+The app's catalog (`ios/Projectionist/Resources/Catalog.json`) and its posters (vector PDFs in `ios/Projectionist/Assets.xcassets/Posters`) are exported from the site, so they match it exactly. After changing the sample catalog, run the site and export again:
+
+```bash
+node --experimental-strip-types scripts/export-ios.mjs http://localhost:3000
+```
+
+The bundle identifier `app.projectionist.Projectionist` is a placeholder, and no development team is set: the simulator needs neither, a phone needs both.
+
 ## Folders
 
 | Path | Contents |
 | --- | --- |
+| `ios/Projectionist` | The iPhone app: catalog and theme (`Model`), screens (`Views`), Siri and Spotlight (`Intents`), Turkish and English text (`Localizable.xcstrings`) |
+| `ios/ProjectionistWidgets` | The watch-along Live Activity |
+| `ios/Shared` | What the app and the Live Activity share: its attributes and the Lock Screen buttons |
+| `scripts/export-ios.mjs` | Exports the sample catalog and the poster drawings from the running site to the app |
 | `src/app/(frontend)/[locale]` | Site pages (`tr`, `en`) |
 | `src/app/(payload)` | Admin panel and API (Payload) |
 | `src/collections` | Content models: Titles, Facts, Users, Media |

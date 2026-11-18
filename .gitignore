@@ -57,3 +57,7 @@ node_modules/
 /docs/design-board.html
 # The abandoned earlier prototype, kept locally for reference only.
 /docs/old-prototype.html
+
+# Xcode: per-user state
+ios/**/xcuserdata/
+*.xcuserstate
