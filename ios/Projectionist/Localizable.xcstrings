@@ -291,6 +291,16 @@
         }
       }
     },
+    "Clear": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temizle"
+          }
+        }
+      }
+    },
     "Close watch-along": {
       "localizations": {
         "tr": {

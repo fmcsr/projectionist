@@ -1,13 +1,14 @@
 import SwiftUI
 
 /// Search: films, series and people, ignoring Turkish letters ("eskiya" finds Eşkıya). Before you type, browse by
-/// genre.
+/// genre. The field is the only thing at the top: no title, no navigation bar.
 struct SearchView: View {
     @State private var query = ""
+    @FocusState private var focused: Bool
 
     var body: some View {
         let found = Catalog.shared.search(query)
-        ScrollView {
+        ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 26) {
                 if query.isEmpty {
                     browse
@@ -24,7 +25,7 @@ struct SearchView: View {
                             ForEach(found.people, id: \.person.key) { p in
                                 NavigationLink(value: Route.person(p.person.key)) {
                                     HStack(spacing: 12) {
-                                        Avatar(name: p.person.name, hue: Double(abs(p.person.key.hashValue) % 360), size: 36)
+                                        Avatar(name: p.person.name, hue: Double(p.person.key.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 360), size: 36)
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(p.person.name).font(.headline)
                                             Text(p.known).font(.caption).foregroundStyle(Color.text2).lineLimit(1)
@@ -47,13 +48,23 @@ struct SearchView: View {
                     }
                 }
             }
-            .padding(20)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 20)
         }
-        .scrollDismissesKeyboard(.immediately)
+        .scrollIndicators(.hidden)
+        // Dragging the results puts the keyboard away; typing never does.
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            SearchField(text: $query, focused: $focused)
+                .padding(.horizontal, 16)
+                .padding(.top, 2)
+                .padding(.bottom, 6)
+        }
         .background { Glow(theme: .neutral, height: 360) }
+        .statusBarScrim()
+        .toolbar(.hidden, for: .navigationBar)
         .navigationTitle("Search")
-        .searchable(text: $query, prompt: Text("Search films, series or people"))
-        .searchToolbarBehavior(.minimize)
     }
 
     private var browse: some View {
@@ -79,6 +90,65 @@ struct SearchView: View {
                 }
             }
         }
+    }
+}
+
+/// The search field: a capsule of glass across the top. While you search, a close button comes out of its glass;
+/// it clears the search and puts the keyboard away.
+struct SearchField: View {
+    @Binding var text: String
+    var focused: FocusState<Bool>.Binding
+    @Namespace private var glass
+
+    var body: some View {
+        let active = focused.wrappedValue || !text.isEmpty
+        GlassEffectContainer(spacing: 10) {
+            HStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(Color.text2)
+                        .accessibilityHidden(true)
+                    TextField("Search films, series or people", text: $text)
+                        .focused(focused)
+                        .submitLabel(.search)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                        .onSubmit { focused.wrappedValue = false }
+                    if !text.isEmpty {
+                        Button {
+                            text = ""
+                        } label: {
+                            Label("Clear", systemImage: "xmark.circle.fill")
+                                .labelStyle(.iconOnly)
+                                .foregroundStyle(Color.text2)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 15)
+                .frame(height: 46)
+                .contentShape(.capsule)
+                .onTapGesture { focused.wrappedValue = true }
+                .glassEffect(.regular.interactive(), in: .capsule)
+                .glassEffectID("field", in: glass)
+                if active {
+                    Button {
+                        text = ""
+                        focused.wrappedValue = false
+                    } label: {
+                        Label("Cancel", systemImage: "xmark")
+                            .labelStyle(.iconOnly)
+                            .font(.headline)
+                            .frame(width: 46, height: 46)
+                            .contentShape(.circle)
+                    }
+                    .buttonStyle(.plain)
+                    .glassEffect(.regular.interactive(), in: .circle)
+                    .glassEffectID("close", in: glass)
+                }
+            }
+        }
+        .animation(.smooth(duration: 0.35), value: active)
     }
 }
 

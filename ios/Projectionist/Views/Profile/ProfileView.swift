@@ -30,6 +30,7 @@ struct ProfileView: View {
                             stat(p.followers.compact, String(localized: "stat.followers", defaultValue: "Followers"))
                         }
                     }
+                    .padding(.horizontal, 20)
                     favorites(p)
                 }
                 yourLists
@@ -38,12 +39,15 @@ struct ProfileView: View {
                 shelf(String(localized: "Your watchlist"), "▸ 05P", marks.filter(\.onWatchlist).sorted { ($0.watchlistedAt ?? .distantPast) > ($1.watchlistedAt ?? .distantPast) }.compactMap { Catalog.shared.title(ref: $0.ref) }, "watchlist")
                 shelf(String(localized: "Films you liked"), "▸ 06P", marks.filter(\.liked).sorted { ($0.likedAt ?? .distantPast) > ($1.likedAt ?? .distantPast) }.compactMap { Catalog.shared.title(ref: $0.ref) }, "liked")
             }
-            .padding(.vertical, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 20)
         }
         .scrollIndicators(.hidden)
         .background { Glow(theme: .neutral, height: 420) }
+        // The name sits in the header instead of a navigation bar, so nothing thick stays at the top.
+        .statusBarScrim()
+        .toolbar(.hidden, for: .navigationBar)
         .navigationTitle(p?.name ?? String(localized: "Profile"))
-        .toolbarTitleDisplayMode(.inlineLarge)
         .sheet(isPresented: $picking) {
             NavigationStack {
                 TitlePicker { t in
@@ -60,12 +64,20 @@ struct ProfileView: View {
 
     private func header(_ p: Profile) -> some View {
         HStack(alignment: .center, spacing: 16) {
-            Avatar(name: p.name, hue: p.hue, size: 72)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: "@\(p.handle)").font(.mono(.footnote)).foregroundStyle(Color.text2)
-                if !p.displayCity.isEmpty {
-                    Label(p.displayCity, systemImage: "mappin").font(.footnote).foregroundStyle(Color.text2)
+            Avatar(name: p.name, hue: p.hue, size: 68)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(p.name)
+                    .font(.display(.title2))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
+                HStack(spacing: 10) {
+                    Text(verbatim: "@\(p.handle)").font(.mono(.footnote))
+                    if !p.displayCity.isEmpty {
+                        Label(p.displayCity, systemImage: "mappin").font(.footnote)
+                    }
                 }
+                .foregroundStyle(Color.text2)
                 Text(p.displayBio).font(.subheadline)
             }
         }

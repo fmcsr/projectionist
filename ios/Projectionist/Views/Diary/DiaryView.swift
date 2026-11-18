@@ -47,14 +47,12 @@ struct DiaryView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .contentMargins(.top, 4, for: .scrollContent)
         .background { Glow(theme: .neutral, height: 380) }
+        // The months are the headings; logging is the tab bar's + button.
+        .statusBarScrim()
+        .toolbar(.hidden, for: .navigationBar)
         .navigationTitle("Diary")
-        .toolbarTitleDisplayMode(.inlineLarge)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Log", systemImage: "plus") { app.log = LogRequest() }
-            }
-        }
     }
 }
 

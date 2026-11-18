@@ -12,54 +12,95 @@ struct HomeView: View {
     var body: some View {
         let home = catalog.home(kind)
         let hero = home.featured.first { $0.id == featured } ?? home.featured.first
-        ScrollView {
-            VStack(alignment: .leading, spacing: 36) {
-                FeaturedCarousel(titles: home.featured, selection: $featured)
-                Shelf(title: kind == .movie ? String(localized: "Popular films this week") : String(localized: "Popular series this week"), code: "▸ 01A", titles: home.popular, source: "popular")
-                FriendsShelf(picks: home.friends)
-                Shelf(title: String(localized: "Recently added"), code: "▸ 03A", titles: home.added, source: "added")
-                TopShelf(items: home.top)
-                ForEach(Array(home.spotlight.enumerated()), id: \.element.id) { i, s in
-                    Shelf(title: s.name, code: "▸ \(String(format: "%02d", i + 5))A · \(String(localized: "GENRE SPOTLIGHT"))", titles: s.titles, source: "spot-\(s.id)")
+        // No navigation bar: the showcase reaches the top of the screen and the films / series switch floats on it,
+        // so nothing thick stays at the top while you scroll.
+        GeometryReader { proxy in
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 36) {
+                    FeaturedShowcase(titles: home.featured, selection: $featured)
+                        .overlay(alignment: .topLeading) {
+                            KindSwitch(kind: $kind)
+                                .padding(.top, proxy.safeAreaInsets.top + 6)
+                                .padding(.horizontal, 16)
+                        }
+                    Shelf(title: kind == .movie ? String(localized: "Popular films this week") : String(localized: "Popular series this week"), code: "▸ 01A", titles: home.popular, source: "popular")
+                    FriendsShelf(picks: home.friends)
+                    Shelf(title: String(localized: "Recently added"), code: "▸ 03A", titles: home.added, source: "added")
+                    TopShelf(items: home.top)
+                    ForEach(Array(home.spotlight.enumerated()), id: \.element.id) { i, s in
+                        Shelf(title: s.name, code: "▸ \(String(format: "%02d", i + 5))A · \(String(localized: "GENRE SPOTLIGHT"))", titles: s.titles, source: "spot-\(s.id)")
+                    }
+                    PopularLists()
                 }
-                PopularLists()
+                .padding(.bottom, 32)
             }
-            .padding(.bottom, 32)
+            .scrollIndicators(.hidden)
+            .ignoresSafeArea(edges: .top)
         }
-        .scrollIndicators(.hidden)
-        .ignoresSafeArea(edges: .top)
         .background { Glow(theme: hero?.theme ?? .neutral) }
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Wordmark()
-            }
-            .sharedBackgroundVisibility(.hidden)
-            ToolbarItem(placement: .principal) {
-                Picker("Show", selection: $kind) {
-                    Text("Films").tag(Kind.movie)
-                    Text("Series").tag(Kind.tv)
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 190)
-            }
-        }
-        .navigationBarTitleDisplayMode(.inline)
+        .statusBarScrim()
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationTitle("Home")
         .onChange(of: kind) { featured = nil }
     }
 }
 
-/// The reel of the logo and the name, letter-spaced as on the site.
-struct Wordmark: View {
+/// Films or series: the logo's reel and two words, the chosen one standing in a drop of glass that flows to the
+/// other when you switch.
+struct KindSwitch: View {
+    @Binding var kind: Kind
+    @Namespace private var glass
+
     var body: some View {
-        HStack(spacing: 8) {
-            ReelMark().frame(width: 22, height: 22)
-            Text(verbatim: "PROJECTIONIST")
-                .font(.mono(.caption, weight: .semibold))
-                .tracking(3)
-                .fixedSize()
+        HStack(spacing: 12) {
+            ReelMark()
+                .frame(width: 26, height: 26)
+                .accessibilityHidden(true)
+            GlassEffectContainer(spacing: 2) {
+                HStack(spacing: 2) {
+                    ForEach(Kind.allCases, id: \.self) { k in
+                        let on = k == kind
+                        Button {
+                            withAnimation(.bouncy(duration: 0.45)) { kind = k }
+                        } label: {
+                            Text(k == .movie ? "Films" : "Series")
+                                .font(.system(.subheadline, weight: .bold).width(.expanded))
+                                .foregroundStyle(on ? Color.white : Color.white.opacity(0.62))
+                                .padding(.horizontal, 15)
+                                .padding(.vertical, 9)
+                                .contentShape(.capsule)
+                        }
+                        .buttonStyle(.plain)
+                        .glassEffect(on ? .regular.interactive() : .identity, in: .capsule)
+                        .glassEffectID(on ? "chosen" : k.rawValue, in: glass)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+            }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "Projectionist"))
+        .sensoryFeedback(.selection, trigger: kind)
+    }
+}
+
+extension View {
+    /// A soft dark fade under the status bar, so text stays readable over whatever scrolls beneath it, without a
+    /// navigation bar's band.
+    func statusBarScrim() -> some View { modifier(StatusBarScrim()) }
+}
+
+private struct StatusBarScrim: ViewModifier {
+    @State private var top: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { top = $0 }
+            .overlay(alignment: .top) {
+                LinearGradient(stops: [.init(color: Color.base.opacity(0.85), location: 0), .init(color: Color.base.opacity(0.45), location: 0.55), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: top + 14)
+                    .offset(y: -top)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
     }
 }
 
@@ -96,39 +137,37 @@ struct Reel: Shape {
 
 // MARK: Featured
 
-/// The showcase: one title at a time, full width, turning every few seconds unless you are looking at it closely.
-struct FeaturedCarousel: View {
+/// The showcase: one title at a time, full width, turning every few seconds with a cross-fade. It stays in place —
+/// the page only scrolls up and down — and the dots below pick a title.
+struct FeaturedShowcase: View {
     let titles: [Title]
     @Binding var selection: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let current = titles.first { $0.id == selection } ?? titles.first
         VStack(spacing: 14) {
-            ScrollView(.horizontal) {
-                LazyHStack(spacing: 0) {
-                    ForEach(titles) { t in
-                        HeroCard(title: t)
-                            .containerRelativeFrame(.horizontal)
-                            .id(t.id)
-                    }
+            ZStack {
+                if let current {
+                    HeroCard(title: current)
+                        .id(current.id)
+                        .transition(.opacity)
                 }
-                .scrollTargetLayout()
             }
-            .scrollTargetBehavior(.paging)
-            .scrollPosition(id: $selection)
-            .scrollIndicators(.hidden)
             .frame(height: 600)
+            .frame(maxWidth: .infinity)
+            .clipped()
 
-            PageDots(count: titles.count, index: titles.firstIndex { $0.id == selection } ?? 0) { i in
-                withAnimation(.smooth) { selection = titles[i].id }
+            PageDots(count: titles.count, index: current.flatMap { c in titles.firstIndex { $0.id == c.id } } ?? 0) { i in
+                withAnimation(.easeInOut(duration: 0.6)) { selection = titles[i].id }
             }
         }
         .task(id: selection) {
             guard !reduceMotion, titles.count > 1 else { return }
             try? await Task.sleep(for: .seconds(7))
             guard !Task.isCancelled else { return }
-            let i = titles.firstIndex { $0.id == selection } ?? 0
-            withAnimation(.smooth(duration: 0.8)) { selection = titles[(i + 1) % titles.count].id }
+            let i = titles.firstIndex { $0.id == (selection ?? titles.first?.id) } ?? 0
+            withAnimation(.easeInOut(duration: 0.9)) { selection = titles[(i + 1) % titles.count].id }
         }
     }
 }
@@ -139,16 +178,18 @@ private struct PageDots: View {
     let select: (Int) -> Void
 
     var body: some View {
-        HStack(spacing: 7) {
+        HStack(spacing: 0) {
             ForEach(0..<count, id: \.self) { i in
                 Capsule()
                     .fill(i == index ? Color.white : Color.white.opacity(0.3))
                     .frame(width: i == index ? 18 : 6, height: 6)
+                    .padding(.horizontal, 4)
+                    .frame(height: 30)
+                    .contentShape(.rect)
                     .onTapGesture { select(i) }
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 8)
         .glassEffect(.regular, in: .capsule)
         .animation(.smooth, value: index)
         .accessibilityElement(children: .ignore)
@@ -192,16 +233,18 @@ struct HeroCard: View {
                             PosterImage(title: title, corner: 10)
                                 .frame(width: 150)
                                 .shadow(color: .black.opacity(0.55), radius: 24, y: 16)
-                                .padding(.top, 100)
+                                .padding(.top, 122)
                         }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .clipped()
-            .overlay {
-                    LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: .base.opacity(0.7), location: 0.72), .init(color: .base, location: 1)], startPoint: .top, endPoint: .bottom)
-                }
-                .accessibilityHidden(true)
+            // The drawing melts into the light behind the page rather than ending at an edge; the text below sits on
+            // the dark end of that light.
+            .mask {
+                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.4), .init(color: .black.opacity(0.35), location: 0.75), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
+            }
+            .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 10) {
                 Text(([title.kind == .movie ? String(localized: "FILM") : String(localized: "SERIES"), title.year] + title.genres.prefix(2).map { Catalog.shared.genreName($0).uppercased(with: Lang.current.locale) }).joined(separator: " · "))

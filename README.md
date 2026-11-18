@@ -118,14 +118,14 @@ Environment variables live in `.env`; see `.env.example`.
 ## iPhone app
 
 <p>
-  <img src="docs/screenshots/ios-home.jpg" width="200" alt="App home: the featured showcase with Jaws, the Films and Series switch in a glass toolbar, the tab bar with the prominent log button">
+  <img src="docs/screenshots/ios-home.jpg" width="200" alt="App home: the featured showcase with Interstellar reaching the top of the screen, the films and series switch floating on it in a drop of glass, the tab bar with the prominent log button">
   <img src="docs/screenshots/ios-title.jpg" width="200" alt="Blade Runner's page in the film's orange: glass Watched, Like and Watchlist buttons, your rating, Log and Watch-along">
   <img src="docs/screenshots/ios-facts.jpg" width="200" alt="Facts: the cut picker in glass capsules, the runtime as a strip of film with a mark for each fact, the first fact card">
 </p>
 <p>
   <img src="docs/screenshots/ios-watch.jpg" width="200" alt="Watch-along: the film's clock, the runtime with a mark for each fact, glass controls, the fact that has just arrived">
   <img src="docs/screenshots/ios-lock.jpg" width="200" alt="Lock Screen: the watch-along Live Activity with the latest fact and controls, and a fact arriving as a notification">
-  <img src="docs/screenshots/ios-search.jpg" width="200" alt="Search: genre shelves, the search field folded into a glass button, and the confirmation after logging a title">
+  <img src="docs/screenshots/ios-search.jpg" width="200" alt="Search: a glass search field across the top of the screen and genre shelves below it">
 </p>
 
 A native SwiftUI app for iOS 27 and later (iPhone and iPad), in `ios/`. It runs on the sample catalog for now, with the same rules as the site: the same titles, facts, numbers and lists, and Deniz's diary on first launch. What you log stays on the device (SwiftData) until accounts arrive.
@@ -133,7 +133,7 @@ A native SwiftUI app for iOS 27 and later (iPhone and iPad), in `ios/`. It runs 
 What it uses from iOS 26 and 27:
 
 - **Liquid Glass:** the system bars, `glassEffect` on custom controls, `GlassEffectContainer` with `glassEffectID` so watch-along's play button grows the nudge buttons out of its glass and the chosen cut's tint flows between capsules, `.glass` and `.glassProminent` buttons, and an Icon Composer app icon (`AppIcon.icon`)
-- **Tabs:** `Tab(role: .prominent)` for logging and `Tab(role: .search)` for search; the tab bar shrinks on scroll (`tabBarMinimizeBehavior`), and a watch-along in progress rides above it as its bottom accessory. On iPad the tab bar becomes a sidebar that also holds the lists
+- **Tabs:** `Tab(role: .prominent)` for logging and `Tab(role: .search)` for search; the tab bar shrinks on scroll (`tabBarMinimizeBehavior`), and a watch-along in progress rides above it as its bottom accessory. On iPad the tab bar becomes a sidebar that also holds the lists. The four main screens have no navigation bar: home's showcase reaches the top of the screen with the films / series switch floating on it, the diary's months stay pinned as headings, the profile's name sits beside its avatar, and search is a glass field across the top
 - **Toolbars and navigation:** `toolbarMinimizationBehavior` on title pages, `topBarPinnedTrailing` for sharing, `visibilityPriority`, `ToolbarOverflowMenu`, zoom transitions from a card to its page through `AnyNavigationTransition`
 - **Lists:** `reorderable()` and `reorderContainer(for:)` to reorder your lists' titles
 - **Sheets:** `dismissalConfirmationDialog` asks before leaving a log with changes; the `.bordered` text field style for reviews
