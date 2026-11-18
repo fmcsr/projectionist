@@ -12,9 +12,13 @@ English interface, sample catalog; the posters are our own drawings. To take the
 
 ![Home in Apple TV's arrangement: the rail on the left, the full-screen showcase with its dots, and the first shelf](docs/screenshots/home.png)
 
-![Film page: Blade Runner. Your actions (log, half-star rating, like, watchlist) beside the members' ratings; the page light and the buttons take on the film's colors](docs/screenshots/film.png)
+![Film page: Blade Runner. Your actions (log, half-star rating, watched, like, watchlist, add to list) beside the members' ratings; the page light and the buttons take on the film's colors](docs/screenshots/film.png)
+
+![Reviews on the film page: a box to write yours, your review with an edit button, the members' reviews with likes and a spoiler kept blurred](docs/screenshots/reviews.png)
 
 ![Facts on the film page: pick the cut you watch, see each fact on the runtime, react to it or share it](docs/screenshots/facts.png)
+
+![The log dialog: date, the cut you watched, rating, like, rewatch and a review](docs/screenshots/log.png)
 
 ![Diary: the log book by month, with the time, the cut you watched, your rating and notes](docs/screenshots/diary.png)
 
@@ -22,11 +26,17 @@ English interface, sample catalog; the posters are our own drawings. To take the
 
 ![Lists: yours, ready to start a new one, and the members' most liked](docs/screenshots/lists.png)
 
+![A ranked list: Middle-earth marathon, numbered in story order](docs/screenshots/list.png)
+
 ![Director page: Peter Jackson's Middle-earth films](docs/screenshots/director.png)
 
 <p>
   <img src="docs/screenshots/phone-home.png" width="300" alt="Home on a phone">
   <img src="docs/screenshots/phone-film.png" width="300" alt="Film page on a phone: the poster stays put while the details slide over it">
+</p>
+<p>
+  <img src="docs/screenshots/phone-diary.png" width="300" alt="Diary on a phone">
+  <img src="docs/screenshots/phone-profile.png" width="300" alt="Profile on a phone: the numbers and the archive shelf">
 </p>
 
 ## Status
@@ -49,7 +59,7 @@ Phase 2 (Catalog):
 - [x] Film and series page (F1): the light shifts to the film's colors (with TMDB, the colors come from the poster); on phones the poster stays put while the content slides over it
 - [x] Search: a dialog with suggestions while typing, from the rail, the tab bar or the `/` key, and a full results page; it finds Turkish titles without Turkish characters. Person page, bilingual 404
 - [x] The Dune films, the Lord of the Rings and Hobbit trilogies, Obsession and Backrooms added to the sample catalog, each with its own poster drawing. Like every sample title they live in `docs/prototype.html`; search also matches their Turkish release titles
-- [x] A compact rail: a language item opens a small card with Turkish and English; title, person and search pages have a back button
+- [x] A compact rail: a language item opens a small card with Turkish and English; going back is left to the browser's own back button
 - [ ] Testing with real TMDB data (waiting for an API key)
 
 Phase 3 (Accounts and diary), started ahead of accounts. Until sign-in arrives, what you log stays in this browser:
