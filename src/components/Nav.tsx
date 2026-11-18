@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 import { type Locale, locales } from '@/i18n/config'
@@ -21,7 +21,6 @@ export type NavLabels = {
   profile: string
   language: string
   navLabel: string
-  back: string
 }
 
 const NAMES: Record<Locale, string> = { tr: 'Türkçe', en: 'English' }
@@ -169,44 +168,5 @@ export function TabBar({ locale, t }: { locale: Locale; t: NavLabels }) {
         <span>{t.searchNav}</span>
       </button>
     </nav>
-  )
-}
-
-// The pages visited in this tab: moving to a page adds it, going back (this button or the browser's) removes the
-// last one. The back button goes back only while there is a page of the site to go back to.
-const trail: string[] = []
-function track(path: string) {
-  if (trail[trail.length - 1] === path) return
-  if (trail[trail.length - 2] === path) trail.pop()
-  else trail.push(path)
-}
-
-// Back button in the header on title, person, list and search pages. After moving within the site it goes back a
-// page; on a page opened directly it goes to its section instead (a film to Films, a series to Series, a list to
-// Lists, Lists to the profile, the rest to home). Phones reach lists from the profile, so they need the way back.
-export function BackButton({ locale, label }: { locale: Locale; label: string }) {
-  const path = usePathname()
-  const router = useRouter()
-  useEffect(() => track(path), [path])
-  if (!/^\/(tr|en)\/((film|series|person|lists)\/[^/]+|lists|search)$/.test(path)) return null
-  const section = path.includes('/film/')
-    ? `/${locale}/films`
-    : path.includes('/series/')
-      ? `/${locale}/series`
-      : path.includes('/lists/')
-        ? `/${locale}/lists`
-        : path.endsWith('/lists')
-          ? `/${locale}/profile`
-          : `/${locale}`
-  return (
-    <button
-      // The lists page is in the rail on wide screens; only phones need a way back from it.
-      className={path.endsWith('/lists') ? 'bk glass bk-phone' : 'bk glass'}
-      type="button"
-      aria-label={label}
-      onClick={() => (trail.length > 1 ? router.back() : router.push(section))}
-    >
-      <Icon name="left" />
-    </button>
   )
 }

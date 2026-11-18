@@ -55,7 +55,6 @@ export default async function LocaleLayout({ children, params }: Props) {
     profile: t.profile,
     language: t.language,
     navLabel: t.navLabel,
-    back: t.back,
   }
   const upper = (s: string) => s.toLocaleUpperCase(intlLocale(locale))
   return (

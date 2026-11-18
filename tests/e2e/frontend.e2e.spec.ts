@@ -59,15 +59,6 @@ test.describe('Frontend', () => {
     await expect(page.locator('.grid .card').first()).toBeVisible()
   })
 
-  test('a title page has a back button to its section', async ({ page }) => {
-    await page.goto('http://localhost:3000/en/series')
-    await page.locator('.home .row .card').first().click()
-    await page.waitForLoadState('networkidle')
-    await expect(page).toHaveURL(/\/en\/series\/[^/]+$/)
-    await page.locator('.hd .bk').click()
-    await expect(page).toHaveURL(/\/en\/series$/)
-  })
-
   test('your rating, like and watched mark stay in this browser and can be taken back', async ({ page }) => {
     await page.goto('http://localhost:3000/en/films')
     await page.locator('.home .row .card').first().click()

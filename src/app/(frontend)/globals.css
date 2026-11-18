@@ -99,13 +99,6 @@ button{ margin:0; padding:0; border:0; background:none; cursor:pointer }
 .lang-card b{ width:22px; font:500 11px/1 var(--f-m); letter-spacing:.12em; text-align:center }
 .lang-card a:hover{ color:var(--tx); background:rgba(255,255,255,.07) }
 .lang-card a[aria-current="true"]{ color:#0b0f16; background:var(--tx) }
-/* Back button at the start of the header on title, person and search pages; the scrolled-in film title moves aside for it */
-.bk{ flex:none; width:42px; height:42px; display:grid; place-items:center; border-radius:50% }
-.bk .ic{ width:20px; height:20px }
-@media (min-width:760px){ .bk-phone{ display:none } .hd-in:has(.bk-phone) .hd-title{ left:calc(var(--rail) + var(--wl)) } }
-.hd-in:has(.bk) .hd-title{ left:calc(var(--rail) + var(--wl) + 89px) }
-@media (min-width:760px){ .hd-in:has(.bk) .hd-title{ left:calc(var(--rail) + var(--wl) + 54px) } }
-@media (max-width:759.98px){ .hd-in:has(.bk) .wm{ display:none } }
 
 /* Tab bar on phones: the same places as the rail */
 .tabbar{ position:fixed; z-index:55; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); height:var(--tb);
