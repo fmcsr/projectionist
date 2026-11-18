@@ -122,8 +122,23 @@ describe('the seed and stored diaries', () => {
     mod.ensureSeed('tr')
     await vi.waitFor(() => expect(mod.readMe().seeded).toBe(true))
     expect(mod.readMe().films['movie:jaws']).toMatchObject({ w: 1, r: 5, l: 1 })
-    expect(mod.readMe().favs).toEqual(['movie:jaws', 'movie:dune'])
+    expect(mod.readMe().favs).toEqual(['movie:dune', 'movie:jaws'])
     expect(mod.watchedTotal(mod.readMe())).toBe(187)
+    vi.unstubAllGlobals()
+  })
+
+  it('your favorites come first, and a title you watched leaves the seed’s watchlist', async () => {
+    const alien = snap('alien')
+    me.addFav(dune)
+    me.addFav(alien)
+    me.toggleWatched(alien)
+    const seed = { profile: null, films: { 'movie:alien': { t: alien, wl: 1 } }, diary: [], favs: ['movie:a', 'movie:b', 'movie:c', 'movie:d'], lists: [] }
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(seed))))
+    me.ensureSeed('tr')
+    await vi.waitFor(() => expect(me.readMe().seeded).toBe(true))
+    expect(me.readMe().favs).toEqual(['movie:dune', 'movie:alien', 'movie:a', 'movie:b'])
+    expect(me.readMe().films['movie:alien'].w).toBe(1)
+    expect(me.readMe().films['movie:alien'].wl).toBeUndefined()
     vi.unstubAllGlobals()
   })
 
@@ -139,7 +154,7 @@ describe('the seed and stored diaries', () => {
     vi.unstubAllGlobals()
   })
 
-  it('moves an older store over: earlier titles become watched, the count stays, the seed comes once more', async () => {
+  it('moves an older store over: earlier titles become watched, the count stays, only the seed’s lists come', async () => {
     const d1 = { id: 'd1', ref: 'movie:jaws', date: '2026-10-04', r: 5 }
     localStorage.setItem(
       'pj-me-v1-sample',
@@ -148,15 +163,31 @@ describe('the seed and stored diaries', () => {
     vi.resetModules()
     const old: MeModule = await import('@/lib/me')
     const s = old.readMe()
-    expect(s.seeded).toBe(false)
+    expect([s.seeded, s.ready, s.listsDue]).toEqual([true, true, 1])
     expect(s.films['movie:dune']).toMatchObject({ w: 1 })
     expect(old.watchedTotal(s)).toBe(237)
-    const seed = { profile: null, films: {}, diary: [{ ...d1, r: 4 }], favs: [], lists: [{ id: 'deniz-1', name: 'Gece', items: [], created: 1, updated: 1 }] }
+    // The seed's own entry d2 and favorite were removed from this store earlier; they must not come back.
+    const alien = snap('alien')
+    const d2 = { id: 'd2', ref: 'movie:alien', date: '2026-10-05', r: 3 }
+    const seed = {
+      profile: null,
+      films: { 'movie:alien': { t: alien, w: 1 as const, r: 3 } },
+      diary: [{ ...d1, r: 4 }, d2],
+      favs: ['movie:alien'],
+      lists: [{ id: 'deniz-1', name: 'Gece', items: ['movie:alien'], created: 1, updated: 1 }],
+    }
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(seed))))
     old.ensureSeed('tr')
-    await vi.waitFor(() => expect(old.readMe().seeded).toBe(true))
+    await vi.waitFor(() => expect(old.readMe().listsDue).toBeUndefined())
     expect(old.readMe().lists.map((l) => l.id)).toEqual(['deniz-1'])
     expect(old.readMe().diary).toEqual([d1])
+    expect(old.readMe().favs).toEqual([])
+    expect(old.readMe().films['movie:alien']).toEqual({ t: alien })
+    expect(old.watchedTotal(old.readMe())).toBe(237)
+    // Asked once: the next visit does not ask again.
+    vi.resetModules()
+    const later: MeModule = await import('@/lib/me')
+    expect(later.readMe().listsDue).toBeUndefined()
     vi.unstubAllGlobals()
   })
 })
@@ -176,6 +207,27 @@ describe('lists', () => {
     expect(me.readMe().lists[0].name).toBe('Gece seansı')
     me.deleteList(id)
     expect(me.readMe().lists).toEqual([])
+  })
+})
+
+describe('the watch-along clock', () => {
+  it('runs on from where it was started, holds where it was paused and stays within the film', () => {
+    const started = { base: 600, anchor: 1_000_000, playing: true }
+    expect(me.clockAt(started, 1_090_000, 7440)).toBe(690)
+    expect(me.clockAt({ ...started, playing: false }, 1_090_000, 7440)).toBe(600)
+    expect(me.clockAt(started, 99_000_000, 7440)).toBe(7440)
+    expect(me.clockAt({ ...started, base: 0 }, 995_000, 7440)).toBe(0)
+  })
+
+  it('keeps a clock per title and the settings, and forgets a clock', () => {
+    const clock = { cut: 'sinema', base: 30, anchor: 5, playing: true }
+    me.setWatch('movie:jaws', clock)
+    me.setWatchPrefs({ dim: 1 })
+    const stored = JSON.parse(localStorage.getItem('pj-me-v1-sample') ?? '{}')
+    expect(stored.watch).toEqual({ 'movie:jaws': clock })
+    expect(stored.watchPrefs).toEqual({ dim: 1 })
+    me.setWatch('movie:jaws', null)
+    expect(me.readMe().watch).toEqual({})
   })
 })
 

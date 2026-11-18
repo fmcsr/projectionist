@@ -8,6 +8,7 @@ import { Row } from '@/components/Card'
 import { Edge } from '@/components/Edge'
 import { Facts } from '@/components/Facts'
 import { Footer } from '@/components/Footer'
+import { Icon } from '@/components/Icon'
 import { ListsWith } from '@/components/Lists'
 import { Poster } from '@/components/Poster'
 import { Reviews } from '@/components/Reviews'
@@ -18,7 +19,7 @@ import { type Locale, intlLocale } from '@/i18n/config'
 import { fill, getDictionary } from '@/i18n/dictionaries'
 import { labelsFor } from '@/i18n/labels'
 import { catalog, getTitle } from '@/lib/catalog'
-import { personHref, titleHref } from '@/lib/catalog/links'
+import { personHref, titleHref, watchHref } from '@/lib/catalog/links'
 import { snapOf } from '@/lib/catalog/snap'
 import type { Kind } from '@/lib/catalog/types'
 import { titleScale } from '@/lib/text'
@@ -166,6 +167,12 @@ export async function TitleView({ kind, keyParam, locale }: { kind: Kind; keyPar
             <div className="sh">
               <h2>{t.facts}</h2>
               {f.book && <small>{upper(t.factsSub)}</small>}
+              {f.book && (
+                <Link className="btn sm sh-go" href={watchHref(locale, f)}>
+                  <Icon name="play" />
+                  {t.watchMode}
+                </Link>
+              )}
             </div>
             {f.book ? (
               <Facts snap={snap} book={f.book} labels={labelsFor(t, 'facts')} locale={locale} />

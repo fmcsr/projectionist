@@ -403,7 +403,7 @@ main{ position:relative; isolation:isolate; min-height:100vh; padding:calc(var(-
 .fact.is-absent{ opacity:.55 }
 .fact-k{ display:flex; flex-wrap:wrap; gap:6px 14px; font:500 11px/1.25 var(--f-m); letter-spacing:.14em; color:var(--tx2) }
 .fact-k .cat{ color:var(--sig) }
-.fact h3{ margin:0; font-size:19px; font-weight:700; line-height:1.25 }
+.fact :is(h2, h3){ margin:0; font-size:19px; font-weight:700; line-height:1.25 }
 .fact > p, .fact .veil p{ margin:0; font-size:16px; line-height:1.6; color:#c8d3de }
 .fact .note{ font:500 12px/1.5 var(--f-m); letter-spacing:.04em; color:var(--sig) }
 .fact .src{ font-size:13px; color:var(--tx3) }
@@ -678,7 +678,72 @@ textarea.inp{ min-height:84px; resize:vertical; line-height:1.5 }
 @media (max-width:640px){ .person{ grid-template-columns:110px minmax(0, 1fr) } }
 .person.no-photo{ grid-template-columns:minmax(0, 1fr) }
 
+/* Watch-along: the phone as a second screen. The navigation steps aside for one column: the clock and its controls,
+   then the newest fact, with the earlier ones folded below. "Dark room" dims the screen and the light. */
+body:has(.watch) :is(.hd, .rail, .tabbar, .fab){ display:none }
+body:has(.watch) main{ padding:calc(var(--top) + 18px) 0 calc(48px + env(safe-area-inset-bottom, 0px)) }
+.light{ transition:opacity .5s ease }
+body:has(.watch.is-dim) .light{ opacity:.16 }
+.w-in{ width:100%; max-width:640px; margin-inline:auto; padding-left:var(--gl); padding-right:var(--gr); transition:filter .5s ease }
+.watch.is-dim .w-in{ filter:brightness(.58) }
+.w-top{ display:flex; align-items:center; gap:14px }
+.w-x{ flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50% }
+.w-t{ min-width:0 }
+.w-t h1{ margin:0; font-weight:800; font-stretch:125%; font-size:clamp(20px, 3vw, 26px); line-height:1.15; overflow-wrap:anywhere }
+.w-t p{ margin:5px 0 0; font:500 11px/1.35 var(--f-m); letter-spacing:.14em; color:var(--tx2) }
+.w-opts{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:18px }
+.w-opt{ display:inline-flex; align-items:center; gap:7px; height:36px; padding:0 14px; border-radius:999px; font-size:13px; font-weight:700; color:var(--tx2);
+  background:rgba(255,255,255,.07); transition:color .2s, background-color .2s }
+.w-opt .ic{ width:16px; height:16px }
+.w-opt:hover{ color:var(--tx) }
+.w-opt[aria-pressed="true"]{ color:var(--base); background:var(--tx) }
+.w-clock{ margin-top:clamp(28px, 6vh, 56px); text-align:center; transition:opacity .25s ease }
+.w-clock.is-wait{ opacity:0 }
+.w-tc{ font:500 clamp(48px, 15vw, 92px)/1 var(--f-m); letter-spacing:-.02em; color:var(--tx) }
+.w-next{ margin:12px 0 0; font:500 12px/1.4 var(--f-m); letter-spacing:.12em; color:var(--tx2) }
+.w-track{ position:relative; height:32px; margin-top:24px }
+.w-bar{ position:absolute; left:9px; right:9px; top:50%; height:4px; margin-top:-2px; border-radius:2px; background:rgba(255,255,255,.14) }
+.w-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:2px; background:var(--sig) }
+.w-bar i{ position:absolute; top:-5px; width:2px; height:14px; margin-left:-1px; border-radius:1px; background:rgba(255,255,255,.32) }
+.w-bar i.on{ background:var(--sig) }
+.w-scrub{ position:absolute; inset:0; width:100%; height:100%; margin:0; background:none; -webkit-appearance:none; appearance:none; cursor:pointer }
+.w-scrub::-webkit-slider-runnable-track{ height:32px; background:none }
+.w-scrub::-webkit-slider-thumb{ -webkit-appearance:none; width:18px; height:18px; margin-top:7px; border-radius:50%; background:var(--tx); box-shadow:0 2px 8px rgba(0,0,0,.5) }
+.w-scrub::-moz-range-track{ height:32px; background:none }
+.w-scrub::-moz-range-thumb{ width:18px; height:18px; border:0; border-radius:50%; background:var(--tx); box-shadow:0 2px 8px rgba(0,0,0,.5) }
+.w-scrub:focus-visible{ outline:none }
+.w-scrub:focus-visible::-webkit-slider-thumb{ box-shadow:0 0 0 3px var(--base), 0 0 0 5px var(--sig) }
+.w-scrub:focus-visible::-moz-range-thumb{ box-shadow:0 0 0 3px var(--base), 0 0 0 5px var(--sig) }
+.w-ends{ display:flex; justify-content:space-between; margin-top:2px; font:500 11px/1 var(--f-m); letter-spacing:.12em; color:var(--tx3) }
+.w-play{ width:100%; max-width:360px; height:56px; margin-top:24px; font-size:17px }
+.w-play .ic{ width:20px; height:20px }
+.w-skip{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; max-width:360px; margin:10px auto 0 }
+.w-skip .btn{ padding:0; font:500 13px/1 var(--f-m) }
+.w-feed{ display:grid; gap:12px; margin-top:clamp(32px, 6vh, 48px) }
+.w-now{ animation:wIn .45s ease both; box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--sig) 35%, transparent) }
+.w-now h2{ font-size:22px }
+@keyframes wIn{ from{ opacity:0 } to{ opacity:1 } }
+.w-end{ display:grid; justify-items:center; gap:14px; padding:22px; border-radius:18px; background:var(--surf2); text-align:center }
+.w-end b{ font-size:18px }
+.w-end-a{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px }
+.w-earlier{ border-radius:18px; background:rgba(255,255,255,.04) }
+.w-earlier summary{ display:flex; align-items:center; gap:12px; min-height:52px; padding:0 20px; border-radius:18px; list-style:none; cursor:pointer;
+  font-size:14px; font-weight:700; color:var(--tx2); transition:color .2s }
+.w-earlier summary::-webkit-details-marker{ display:none }
+.w-earlier summary::before{ content:""; width:7px; height:7px; margin-top:-3px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(-45deg) }
+.w-earlier[open] summary::before{ margin-top:-1px; transform:rotate(45deg) }
+.w-earlier summary:hover{ color:var(--tx) }
+.w-list{ display:grid; gap:10px; padding:0 10px 10px }
+.w-list .fact{ padding:16px 18px }
+.w-list .fact h2{ font-size:17px }
+.w-how{ max-width:52ch; margin:36px auto 0; text-align:center; font-size:13px; line-height:1.6; color:var(--tx3) }
+@media (pointer:coarse){ .w-keys{ display:none } }
+.w-none{ display:grid; justify-items:start; gap:16px; padding-top:24px }
+.sh .sh-go{ margin-left:auto; align-self:center }
+
 @media (prefers-reduced-motion: reduce){
   .light i, .page, .ov{ animation:none }
   body, .fab, .toast, .hero, .slide, .dots button::before, .card .poster, .chart-i .poster, .hd::before, .wm, .hd-title, .rail, .rail *, .spine, .fact{ transition:none }
+  .w-now{ animation:none }
+  .light, .w-in, .w-clock{ transition:none }
 }

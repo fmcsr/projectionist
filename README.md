@@ -16,7 +16,7 @@ English interface, sample catalog; the posters are our own drawings. To take the
 
 ![Reviews on the film page: a box to write yours, your review with an edit button, the members' reviews with likes and a spoiler kept blurred](docs/screenshots/reviews.png)
 
-![Facts on the film page: pick the cut you watch, see each fact on the runtime, react to it or share it](docs/screenshots/facts.png)
+![Facts on the film page: pick the cut you watch, see each fact on the runtime, react to it or share it, or follow them while you watch](docs/screenshots/facts.png)
 
 ![The log dialog: date, the cut you watched, rating, like, rewatch and a review](docs/screenshots/log.png)
 
@@ -37,6 +37,9 @@ English interface, sample catalog; the posters are our own drawings. To take the
 <p>
   <img src="docs/screenshots/phone-diary.png" width="300" alt="Diary on a phone">
   <img src="docs/screenshots/phone-profile.png" width="300" alt="Profile on a phone: the numbers and the archive shelf">
+</p>
+<p>
+  <img src="docs/screenshots/phone-watch.png" width="300" alt="Watch-along on a phone: the film's clock fourteen minutes in, the newest fact, the earlier ones folded below">
 </p>
 
 ## Status
@@ -81,6 +84,7 @@ Phase 4 (Social), lists started ahead of accounts:
 Phase 5 (Facts), the film page part ahead of the editor workflow:
 
 - [x] Facts section: pick the cut you watch, every fact on the runtime with a jump to it, how a fact differs in each cut, sources, "new to me" / "I knew it", and a story card to share (sample facts for Jaws and Blade Runner)
+- [x] Watch-along: the phone as a second screen while the film plays (`/en/film/jaws/watch`). Press Start with the film and each fact appears as its moment comes, in the cut you watch; facts still ahead stay hidden, the next one shows only its time. The clock is kept as the moment it was started, so it keeps time while the phone sleeps or the page reloads; ±10 seconds and ±1 minute fix a drift, and on a keyboard Space and the arrow keys do the same. The screen stays awake while it runs, "Dark room" dims it, Android phones can buzz with each fact, and the end of the film offers the diary
 - [ ] Facts from the admin panel; downloading the story card
 
 ## Running
@@ -111,8 +115,8 @@ Environment variables live in `.env`; see `.env.example`.
 | `src/app/(frontend)/[locale]` | Site pages (`tr`, `en`) |
 | `src/app/(payload)` | Admin panel and API (Payload) |
 | `src/collections` | Content models: Titles, Facts, Users, Media |
-| `src/components` | Rail and tab bar, search and log dialogs, header, reel logo, poster and card, showcase, rating stars, title actions, reviews, facts |
-| `src/components/views` | Home, title page (films and series share the same views), diary and profile |
+| `src/components` | Rail and tab bar, search and log dialogs, header, reel logo, poster and card, showcase, rating stars, title actions, reviews, facts, watch-along |
+| `src/components/views` | Home, title page and its watch-along page (films and series share the same views), diary, profile and lists |
 | `src/i18n` | Languages, interface text, and the text each interactive part receives (`labels.ts`) |
 | `src/lib/catalog` | Catalog: TMDB source, sample catalog, poster color extraction, theme |
 | `src/lib/me.ts` | Your diary, ratings, likes, watchlist, favorites and lists, kept in this browser until accounts arrive |
@@ -129,7 +133,7 @@ Environment variables live in `.env`; see `.env.example`.
 - **URLs:** TMDB titles use the form `/en/film/78-blade-runner`; the number is enough, and a wrong or missing name redirects to the correct URL.
 - **Database certificate:** Supabase uses its own certificate authority. The connection is verified against the Supabase root certificates in `src/lib/supabase-ca.ts`; verification is never turned off.
 - **dynamicParams:** Do not set `dynamicParams = false` in `[locale]/layout.tsx`. Next applies it to the child pages too, and every film URL would return 404.
-- **Your diary before accounts:** `src/lib/me.ts` keeps your log, ratings, likes, watchlist, favorites, lists and fact reactions in the browser's local storage, one store per catalog (`pj-me-v1-sample`, `pj-me-v1-tmdb`), so sample and TMDB titles never mix. A first visit loads its starting diary from `/[locale]/me/seed`: the sample member Deniz's in the sample catalog, an empty one with TMDB. If that request fails, the next visit asks again. Whatever you did before it arrived stays on top of it. Clearing the site's data starts over.
+- **Your diary before accounts:** `src/lib/me.ts` keeps your log, ratings, likes, watchlist, favorites, lists, fact reactions and watch-along clocks in the browser's local storage, one store per catalog (`pj-me-v1-sample`, `pj-me-v1-tmdb`), so sample and TMDB titles never mix. A first visit loads its starting diary from `/[locale]/me/seed`: the sample member Deniz's in the sample catalog, an empty one with TMDB. If that request fails, the next visit asks again. Whatever you did before it arrived stays on top of it. Clearing the site's data starts over.
 - **Title keys:** your diary keys TMDB titles by their number only (`movie:496243`), because the slug in a TMDB URL follows the page's language.
 - **Your lists' pages:** `/[locale]/lists/[id]` first looks for a member's list; any other id is looked up in your browser, so a list you made opens only where you made it until accounts arrive.
 - **Supabase pauses idle projects:** On the free plan a project with no activity for a week is paused. The admin panel then fails with "There was an error initializing Payload" (the log says `tenant/user ... not found`); the site itself keeps working, since it does not use the database yet. Restore the project from the Supabase dashboard; a paid plan does not pause.

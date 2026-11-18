@@ -62,6 +62,7 @@ function AddToListDialog({ snap, labels, locale, onClose }: { snap: Snap; labels
   const ref = refOf(snap)
   const id = useId()
   const [name, setName] = useState('')
+  const field = useRef<HTMLInputElement>(null)
   // Newest first by when they were made, so a list does not jump while you tick it.
   const lists = [...me.lists].sort((a, b) => b.created - a.created)
   const create = (e: FormEvent) => {
@@ -70,6 +71,8 @@ function AddToListDialog({ snap, labels, locale, onClose }: { snap: Snap; labels
     if (!n) return
     createList({ name: n }, snap)
     setName('')
+    // The button goes disabled with the name cleared; focus stays in the field for another list.
+    field.current?.focus()
   }
   return (
     <Modal title={labels.addToList} closeLabel={labels.close} onClose={onClose}>
@@ -104,6 +107,7 @@ function AddToListDialog({ snap, labels, locale, onClose }: { snap: Snap; labels
           {labels.newList}
         </label>
         <input
+          ref={field}
           id={id}
           className="inp"
           type="text"
@@ -251,6 +255,7 @@ export function MyListView({ id, locale, labels }: { id: string; locale: Locale;
   const [editing, setEditing] = useState<boolean | null>(null)
   const [adding, setAdding] = useState(false)
   const [asking, setAsking] = useState(false)
+  const [gone, setGone] = useState(false) // deleted: waits for the lists page instead of saying it is not found
   const box = useRef<HTMLDivElement>(null)
   const del = useRef<HTMLButtonElement>(null)
   const cancel = useRef<HTMLButtonElement>(null)
@@ -273,7 +278,7 @@ export function MyListView({ id, locale, labels }: { id: string; locale: Locale;
     } else if (askedOnce.current) del.current?.focus()
   }, [asking])
 
-  if (!me.ready) return <div className="prof-wait" />
+  if (!me.ready || gone) return <div className="prof-wait" />
   const l = me.lists.find((x) => x.id === id)
   if (!l)
     return (
@@ -309,7 +314,15 @@ export function MyListView({ id, locale, labels }: { id: string; locale: Locale;
         </div>
         {desc && !edit && <p>{desc}</p>}
         <div className="lh-a">
-          <button className="btn ghost" type="button" aria-pressed={edit} onClick={() => setEditing(!edit)}>
+          <button
+            className="btn ghost"
+            type="button"
+            aria-pressed={edit}
+            onClick={() => {
+              setEditing(!edit)
+              setAsking(false)
+            }}
+          >
             <Icon name="edit" />
             {edit ? labels.done : labels.editList}
           </button>
@@ -325,9 +338,11 @@ export function MyListView({ id, locale, labels }: { id: string; locale: Locale;
               className="inp"
               type="text"
               value={name}
+              placeholder={labels.untitled}
               autoComplete="off"
               onChange={(e) => updateList(id, { name: e.target.value })}
-              onBlur={(e) => !e.target.value.trim() && updateList(id, { name: labels.untitled })}
+              // A blank name stays blank, so each language shows its own "Untitled list".
+              onBlur={(e) => !e.target.value.trim() && e.target.value && updateList(id, { name: '' })}
             />
           </div>
           <div className="lgf-col">
@@ -383,9 +398,12 @@ export function MyListView({ id, locale, labels }: { id: string; locale: Locale;
                 className="btn danger"
                 type="button"
                 onClick={() => {
+                  // The deleted list's page leaves the history, and focus waits on the page for the lists.
+                  setGone(true)
                   deleteList(id)
                   toast(labels.listDeleted)
-                  router.push(`/${locale}/lists`)
+                  router.replace(`/${locale}/lists`)
+                  document.getElementById('main')?.focus()
                 }}
               >
                 {labels.deleteList}

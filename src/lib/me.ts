@@ -9,6 +9,10 @@ import type { Entry, MyList, MySeed, MyTitle, Snap, Text } from './catalog/types
 // browser's storage, one store per catalog, so sample titles and TMDB titles never mix. A first visit starts from the
 // sample member's diary in the sample catalog and from an empty one with TMDB (the seed route).
 export type View = 'log' | 'table' | 'cal'
+// The watch-along clock of a title: where the film was ("base", in seconds) when it was last started, paused or moved
+// ("anchor", a time in milliseconds). While it plays, the position is worked out from the time that has passed, so it
+// stays right when the phone sleeps or the page reloads.
+export type Clock = { cut: string; base: number; anchor: number; playing: boolean }
 export type Me = MySeed & {
   ready: boolean // kept in memory only: the store was read and, on a first visit, the seed arrived or failed
   seeded: boolean // the starting diary arrived; until it does, every visit asks for it again
@@ -18,6 +22,9 @@ export type Me = MySeed & {
   ver: Record<string, string> // the cut you watch, by title
   view: View // diary view
   cal: string // calendar month, "2026-10"; empty for the month of the latest entry
+  watch: Record<string, Clock> // watch-along clocks, by title
+  watchPrefs: { dim?: 1; buzz?: 1 } // watch-along: a dimmed screen, a buzz with each fact
+  listsDue?: 1 // a store saved before lists: its seed is here, the seed's lists still have to come
 }
 
 const EMPTY: Me = {
@@ -34,6 +41,8 @@ const EMPTY: Me = {
   ver: {},
   view: 'log',
   cal: '',
+  watch: {},
+  watchPrefs: {},
 }
 export const MAX_FAVS = 4
 const storageKey = () => `pj-me-v1-${document.documentElement.dataset.catalog ?? 'sample'}`
@@ -44,7 +53,8 @@ const notify = () => listeners.forEach((l) => l())
 
 // Stores saved before lists arrived kept the sample member's older titles apart ("earlier") and counted the titles
 // marked watched here ("added"). Those titles become watched titles, and the profile's count absorbs the rest, so
-// the number of films you see stays the same. Such a store asks for the seed once more, for the lists it lacks.
+// the number of films you see stays the same. Such a store has its seed already; it asks once more only for the
+// seed's lists, so nothing you removed since comes back.
 type Stored = Partial<Omit<Me, 'films'>> & { films: Record<string, MyTitle>; diary: Entry[]; earlier?: Snap[]; added?: number }
 function migrate(raw: Stored): Me {
   const films = { ...raw.films }
@@ -55,8 +65,9 @@ function migrate(raw: Stored): Me {
     profile = { ...profile, watched: profile.watched + raw.added - watched }
   }
   const { earlier: _earlier, added: _added, ...rest } = raw
-  const seeded = raw.lists !== undefined && !!(raw.seeded ?? raw.ready)
-  return { ...EMPTY, ...rest, films, profile, seeded, ready: seeded }
+  const seeded = !!(raw.seeded ?? raw.ready)
+  const listsDue = raw.listsDue ?? (seeded && raw.lists === undefined ? 1 : undefined)
+  return { ...EMPTY, ...rest, films, profile, seeded, listsDue, ready: seeded }
 }
 
 function read(): Me {
@@ -104,36 +115,50 @@ export const useMe = () => useSyncExternalStore(subscribe, current, () => EMPTY)
 // The store outside React (tests).
 export const readMe = () => current()
 
-// The seed under what you did before it arrived: your marks on a title win over the seed's, favorites are joined,
-// and an entry or list you already have (an older store asking again) is kept as you left it.
+// The seed under what you did before it arrived: your marks on a title win over the seed's (a title you watched
+// leaves the seed's watchlist, unless you put it there yourself), your favorites come first, and an entry or list
+// you already have is kept as you left it.
 const byId = <T extends { id: string }>(items: T[]) => [...new Map(items.map((x) => [x.id, x])).values()]
 function merge(seed: MySeed, cur: Me): Me {
   const films = { ...seed.films }
-  for (const [ref, mine] of Object.entries(cur.films)) films[ref] = { ...films[ref], ...mine }
+  for (const [ref, mine] of Object.entries(cur.films)) {
+    const t = { ...films[ref], ...mine }
+    if (mine.w && !mine.wl) delete t.wl
+    films[ref] = t
+  }
   return {
     ...cur,
     profile: seed.profile,
     films,
     diary: byId([...seed.diary, ...cur.diary]),
-    favs: [...new Set([...seed.favs, ...cur.favs])].slice(0, MAX_FAVS),
+    favs: [...new Set([...cur.favs, ...seed.favs])].slice(0, MAX_FAVS),
     lists: byId([...seed.lists, ...cur.lists]),
     seeded: true,
     ready: true,
   }
 }
 
+// Only the seed's lists, for a store that has the rest: the titles they hold are added if missing, just to be drawn.
+function addLists(seed: MySeed, cur: Me): Me {
+  const films = { ...cur.films }
+  for (const l of seed.lists) for (const ref of l.items) if (!films[ref] && seed.films[ref]) films[ref] = { t: seed.films[ref].t }
+  const { listsDue: _due, ...rest } = cur
+  return { ...rest, films, lists: byId([...seed.lists, ...cur.lists]) }
+}
+
 // A first visit fetches its starting diary. If that fails, the page shows what there is and the next visit asks again.
 let seeding = false
+const due = (s: Me) => !s.seeded || !!s.listsDue
 export function ensureSeed(locale: Locale) {
-  if (seeding || current().seeded) return
+  if (seeding || !due(current())) return
   seeding = true
   fetch(`/${locale}/me/seed`)
     .then((res) => (res.ok ? (res.json() as Promise<MySeed>) : null))
     .catch(() => null)
     .then((seed) => {
       const cur = current()
-      if (cur.seeded) return
-      if (seed) return write(merge(seed, cur))
+      if (!due(cur)) return
+      if (seed) return write(cur.seeded ? addLists(seed, cur) : merge(seed, cur))
       state = { ...cur, ready: true }
       notify()
     })
@@ -253,6 +278,17 @@ export const react = (key: string, v: 'new' | 'knew') =>
 export const setCut = (ref: string, cut: string) => update((s) => ({ ...s, ver: { ...s.ver, [ref]: cut } }))
 export const setView = (view: View) => update((s) => ({ ...s, view }))
 export const setCal = (cal: string) => update((s) => ({ ...s, cal }))
+export const setWatch = (ref: string, clock: Clock | null) =>
+  update((s) => {
+    const watch = { ...s.watch }
+    if (clock) watch[ref] = clock
+    else delete watch[ref]
+    return { ...s, watch }
+  })
+export const setWatchPrefs = (prefs: Me['watchPrefs']) => update((s) => ({ ...s, watchPrefs: prefs }))
+// Where a clock is now, in seconds, kept within the film.
+export const clockAt = (c: Pick<Clock, 'base' | 'anchor' | 'playing'>, now: number, end: number) =>
+  Math.min(end, Math.max(0, c.playing ? c.base + (now - c.anchor) / 1000 : c.base))
 
 // Newest first: by date, then time, then the order they were saved in.
 export const byDate = (a: Entry, b: Entry) => b.date.localeCompare(a.date) || (b.tm ?? '').localeCompare(a.tm ?? '') || b.id.localeCompare(a.id)

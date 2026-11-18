@@ -178,6 +178,55 @@ test.describe('Frontend', () => {
     await expect(page.locator('[role="dialog"]')).toHaveCount(0)
   })
 
+  test('watch-along shows each fact as its moment comes and keeps time across a reload', async ({ page }) => {
+    test.skip(!!process.env.TMDB_READ_TOKEN, 'facts come from the sample catalog for now')
+    await page.clock.install({ time: new Date('2026-11-18T20:00:00') })
+    await open(page, '/en/film/jaws')
+    await page.locator('#facts').getByRole('link', { name: 'Watch-along' }).click()
+    await expect(page).toHaveURL(/\/en\/film\/jaws\/watch$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Jaws' })).toBeVisible()
+    await expect(page.locator('.rail')).toBeHidden()
+    await expect(page.locator('.w-tc')).toHaveText('00:00:00')
+    await expect(page.locator('.w-now')).toHaveCount(0)
+    await page.waitForLoadState('networkidle')
+
+    // A fact at the very start arrives with Start; the next ones as their moment comes.
+    await page.getByRole('button', { name: 'Start' }).click()
+    await expect(page.locator('.w-now h2')).toHaveText('Two notes')
+    await page.clock.fastForward('04:00')
+    await expect(page.locator('.w-tc')).toHaveText(/^00:04:0\d$/)
+    await expect(page.locator('.w-now h2')).toHaveText('Wires pulled from the shore')
+    await expect(page.locator('.w-earlier summary')).toHaveText('Earlier facts (1)')
+    await expect(page.locator('.w-next')).toHaveText('Next fact: 00:16:00')
+
+    // The clock is kept as the moment it started, so it runs on after a reload.
+    await page.reload()
+    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+    await expect(page.locator('.w-now h2')).toHaveText('Wires pulled from the shore')
+
+    // Paused, it holds; the buttons move it.
+    await page.getByRole('button', { name: 'Pause' }).click()
+    const held = await page.locator('.w-tc').textContent()
+    const secs = (s: string | null) => (s ?? '').split(':').reduce((a, b) => a * 60 + Number(b), 0)
+    await page.clock.fastForward('01:00')
+    await expect(page.locator('.w-tc')).toHaveText(held ?? '')
+    await page.getByRole('button', { name: 'Forward 1 minute' }).click()
+    await page.getByRole('button', { name: 'Back 10 seconds' }).click()
+    expect(secs(await page.locator('.w-tc').textContent())).toBe(secs(held) + 50)
+
+    // At the end it stops and offers the diary.
+    await page.getByRole('button', { name: 'Resume' }).click()
+    await page.clock.fastForward('02:10:00')
+    await expect(page.getByRole('button', { name: 'Start over' })).toBeVisible()
+    await expect(page.locator('.w-tc')).toHaveText('02:04:00')
+    await page.locator('.w-end').getByRole('button', { name: 'Log' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.getByRole('link', { name: 'Leave watch-along' }).click()
+    await expect(page).toHaveURL(/\/en\/film\/jaws$/)
+  })
+
   test('a list is created, filled from a title page, renamed and deleted', async ({ page }) => {
     await open(page, '/en/lists')
     await page.locator('.lc-new').click()

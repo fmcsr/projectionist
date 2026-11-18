@@ -143,8 +143,11 @@ export function SearchDialog({ locale, labels }: { locale: Locale; labels: Label
             action={searchPage}
             onSubmit={(e) => {
               e.preventDefault()
+              // Closed here as well as on leaving the page: the pick may be the page you are on.
               if (active >= 0 && links[active]) router.push(links[active])
               else if (query) router.push(all)
+              else return
+              close()
             }}
           >
             <Icon name="search" />
@@ -193,7 +196,16 @@ export function SearchDialog({ locale, labels }: { locale: Locale; labels: Label
                     {labels.titles}
                   </p>
                   {result.titles.map((t, i) => (
-                    <Link key={`${t.kind}-${t.key}`} id={`srch-${i}`} href={links[i]} className="srch-item" role="option" aria-selected={active === i} tabIndex={-1}>
+                    <Link
+                      key={`${t.kind}-${t.key}`}
+                      id={`srch-${i}`}
+                      href={links[i]}
+                      className="srch-item"
+                      role="option"
+                      aria-selected={active === i}
+                      tabIndex={-1}
+                      onClick={close}
+                    >
                       <Poster poster={t.poster} sizes="30px" />
                       <span>
                         <b>{t.title}</b>
@@ -211,7 +223,7 @@ export function SearchDialog({ locale, labels }: { locale: Locale; labels: Label
                   {result.people.map((p, j) => {
                     const i = result.titles.length + j
                     return (
-                      <Link key={p.key} id={`srch-${i}`} href={links[i]} className="srch-item" role="option" aria-selected={active === i} tabIndex={-1}>
+                      <Link key={p.key} id={`srch-${i}`} href={links[i]} className="srch-item" role="option" aria-selected={active === i} tabIndex={-1} onClick={close}>
                         <span className="srch-dot" aria-hidden="true">
                           <Icon name="user" />
                         </span>
@@ -226,7 +238,7 @@ export function SearchDialog({ locale, labels }: { locale: Locale; labels: Label
               )}
             </div>
             {links.length > 0 ? (
-              <Link className="srch-all" href={all} tabIndex={-1}>
+              <Link className="srch-all" href={all} tabIndex={-1} onClick={close}>
                 {labels.all}
               </Link>
             ) : (

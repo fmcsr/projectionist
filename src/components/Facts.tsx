@@ -17,8 +17,17 @@ import { Rich } from './Rich'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 // Timecode, "01:42:07", and a runtime in the same form, "2:04:00".
-const tc = (s: number) => `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`
+export const tc = (s: number) => `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(Math.floor(s % 60))}`
 const runtime = (min: number) => `${Math.floor(min / 60)}:${pad(min % 60)}:00`
+
+type NoteLabels = Pick<Labels<'facts'>, 'diffInCut' | 'notInCut' | 'allCuts' | 'onlyIn'>
+// How a fact stands in the cut you watch: told differently (and how), missing, or in which cuts it holds.
+export function factNote(x: Fact, cutId: string, book: FactBook, labels: NoteLabels) {
+  if (!x.holds.includes(cutId)) return x.at[cutId] != null ? `${labels.diffInCut}${x.note[cutId] ? `: ${x.note[cutId]}` : ''}` : labels.notInCut
+  if (book.cuts.length < 2) return null
+  const shortOf = (id: string) => book.cuts.find((c) => c.id === id)?.short ?? id
+  return x.holds.length === book.cuts.length ? labels.allCuts : fill(labels.onlyIn, { list: x.holds.map(shortOf).join(' · ') })
+}
 
 // Facts (T3): pick the cut you are watching, see where each fact falls in its runtime, jump to one, react to it,
 // share it as a story card. A fact told differently in this cut says how; one the cut lacks fades back.
@@ -33,18 +42,13 @@ export function Facts({ snap, book, labels, locale }: { snap: Snap; book: FactBo
   const pct = (s: number) => `${((s / (cut.min * 60)) * 100).toFixed(2)}%`
   const summary = fill(labels.factsOverview, { n: marks.length, t: runtime(cut.min) })
   const upper = (s: string) => s.toLocaleUpperCase(intlLocale(locale))
-  const shortOf = (id: string) => book.cuts.find((c) => c.id === id)?.short ?? id
   const jump = (i: number) => {
     const el = document.getElementById(`fact-${i}`)
     if (!el) return
     el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
     el.focus({ preventScroll: true })
   }
-  const note = (x: Fact) => {
-    if (!x.holds.includes(cut.id)) return x.at[cut.id] != null ? `${labels.diffInCut}${x.note[cut.id] ? `: ${x.note[cut.id]}` : ''}` : labels.notInCut
-    if (!multi) return null
-    return x.holds.length === book.cuts.length ? labels.allCuts : fill(labels.onlyIn, { list: x.holds.map(shortOf).join(' · ') })
-  }
+  const note = (x: Fact) => factNote(x, cut.id, book, labels)
   const sharing = share === null ? null : book.facts[share]
 
   return (

@@ -17,6 +17,20 @@ const PATHS = {
   up: <path d="M5 15l7-7 7 7" />,
   down: <path d="M5 9l7 7 7-7" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  play: <path d="M8 5.5v13l10.5-6.5L8 5.5z" fill="currentColor" />,
+  pause: (
+    <g fill="currentColor" stroke="none">
+      <rect x="6.5" y="5" width="4" height="14" rx="1.2" />
+      <rect x="13.5" y="5" width="4" height="14" rx="1.2" />
+    </g>
+  ),
+  moon: <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />,
+  vibrate: (
+    <>
+      <rect x="8" y="4" width="8" height="16" rx="2" />
+      <path d="M4 9v6M20 9v6" />
+    </>
+  ),
   list: (
     <>
       <path d="M9 6.5h11M9 12h11M9 17.5h11" />

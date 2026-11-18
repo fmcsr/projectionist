@@ -34,8 +34,8 @@ export function Rate({
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={5}
-      aria-valuenow={shown}
-      aria-valuetext={text(shown)}
+      aria-valuenow={value}
+      aria-valuetext={text(value)}
       data-autofocus={autoFocus || undefined}
       style={{ '--v': shown } as CSSProperties}
       onPointerDown={(e) => {
@@ -67,6 +67,8 @@ export function Rate({
         const clear = e.key === 'Delete' || e.key === 'Backspace'
         if (!step && !clear && e.key !== 'Home' && e.key !== 'End') return
         e.preventDefault()
+        // The keys work from the rating, so the stars stop showing where the pointer rests.
+        setHeld(null)
         const next = e.key === 'Home' ? 0.5 : e.key === 'End' ? 5 : clear || (step < 0 && !value) ? 0 : Math.min(5, Math.max(0.5, value + step))
         if (next !== value) onChange(next)
       }}

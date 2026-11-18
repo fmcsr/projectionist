@@ -24,8 +24,8 @@ export type LogRequest = { snap: Snap; cuts?: Cut[]; entry?: Entry; focus?: 'tex
 export const openLog = (req?: LogRequest) => window.dispatchEvent(new CustomEvent<LogRequest | null>('pj:log', { detail: req ?? null }))
 
 // A title's cuts and what the diary keeps of it.
-const fetchTitle = (locale: Locale, t: Pick<Snap, 'kind' | 'key'>) =>
-  fetch(`/${locale}/me/title?kind=${t.kind}&key=${encodeURIComponent(t.key)}`).then((res) => (res.ok ? (res.json() as Promise<Picked>) : null))
+const fetchTitle = (locale: Locale, t: Pick<Snap, 'kind' | 'key'>, signal?: AbortSignal) =>
+  fetch(`/${locale}/me/title?kind=${t.kind}&key=${encodeURIComponent(t.key)}`, { signal }).then((res) => (res.ok ? (res.json() as Promise<Picked>) : null))
 
 // Log dialog: the title first, then the date, the cut you watched, your rating, like, rewatch and review.
 // Saving adds a diary entry, marks the title watched and takes it off your watchlist. An entry can be edited or
@@ -89,7 +89,7 @@ export function LogDialog({ locale, labels }: { locale: Locale; labels: Labels<'
 type PickLabels = Pick<Labels<'log'>, 'logSearch' | 'kindFilm' | 'kindSeries' | 'noResults'>
 
 // Finding a title: suggestions load when typing pauses, Enter takes the first one, picking one fetches its cuts.
-// Also used to pick favorites on the profile.
+// Also used to pick favorites on the profile and titles for a list. Closing it cancels a pick still loading.
 export function PickTitle({ locale, labels, onPick }: { locale: Locale; labels: PickLabels; onPick: (t: Picked) => void }) {
   const [value, setValue] = useState('')
   const [found, setFound] = useState<{ q: string; titles: TitleSummary[] } | null>(null)
@@ -97,11 +97,13 @@ export function PickTitle({ locale, labels, onPick }: { locale: Locale; labels: 
   const input = useRef<HTMLInputElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const request = useRef<AbortController>(undefined)
+  const picking = useRef<AbortController>(undefined)
   useEffect(() => {
     input.current?.focus()
     return () => {
       clearTimeout(timer.current)
       request.current?.abort()
+      picking.current?.abort()
     }
   }, [])
   const search = (q: string) => {
@@ -122,9 +124,11 @@ export function PickTitle({ locale, labels, onPick }: { locale: Locale; labels: 
   const pick = async (t: TitleSummary) => {
     if (busy) return
     setBusy(true)
+    const controller = new AbortController()
+    picking.current = controller
     try {
-      const d = await fetchTitle(locale, t)
-      if (d) onPick(d)
+      const d = await fetchTitle(locale, t, controller.signal)
+      if (d && !controller.signal.aborted) onPick(d)
     } catch {
       // Failed: stay on the list so it can be picked again.
     } finally {
