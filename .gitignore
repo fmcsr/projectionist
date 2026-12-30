@@ -53,7 +53,7 @@ node_modules/
 *.db
 *.db-journal
 
-# The design board contains Mobbin screenshots, so it stays out of the repo (linked from the README).
+# The design board contains Mobbin screenshots, so it stays out of the repo.
 /docs/design-board.html
 # The abandoned earlier prototype, kept locally for reference only.
 /docs/old-prototype.html
